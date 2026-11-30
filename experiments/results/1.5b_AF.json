@@ -1,0 +1,1406 @@
+{
+ "model": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+ "task": "Blink the LED at 1 Hz for 5 seconds.",
+ "temperature": 0.2,
+ "max_tokens": 1024,
+ "versions": {
+  "A": {
+   "first_prompt": "You write MicroPython code for an ESP32.\nPin map: the built-in LED is on GPIO 2.\nReply with exactly one ```python code block and nothing else.",
+   "runs": [
+    {
+     "seed": 101,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.516
+      },
+      {
+       "outcome": "wrong_api",
+       "feedback": "Traceback (most recent call last):\n  File \"<string>\", line 11, in <module>\nNameError: name 'start_time' isn't defined",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 65,
+       "seconds": 0.672
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nstart_time = time.time()\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 71,
+       "seconds": 0.732
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nstart_time = time.time()\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 71,
+       "seconds": 0.73
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nstart_time = time.time()\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 71,
+       "seconds": 0.734
+      }
+     ]
+    },
+    {
+     "seed": 102,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.47
+      },
+      {
+       "outcome": "wrong_api",
+       "feedback": "Traceback (most recent call last):\n  File \"<string>\", line 11, in <module>\nNameError: name 'start_time' isn't defined",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 65,
+       "seconds": 0.669
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nstart_time = time.time()\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 71,
+       "seconds": 0.73
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nstart_time = time.time()\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 71,
+       "seconds": 0.734
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nstart_time = time.time()\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 71,
+       "seconds": 0.767
+      }
+     ]
+    },
+    {
+     "seed": 103,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    time.sleep(5)\n```",
+       "tokens": 55,
+       "seconds": 0.53
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    time.sleep(5)\n    time.sleep(10)  # Added a 10-second delay\n```",
+       "tokens": 72,
+       "seconds": 0.738
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    time.sleep(5)\n    time.sleep(10)  # Added a 10-second delay\n    time.sleep(15)  # Added a 15-second delay\n```",
+       "tokens": 89,
+       "seconds": 0.9
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    time.sleep(5)\n    time.sleep(10)  # Added a 10-second delay\n    time.sleep(15)  # Added a 15-second delay\n    time.sleep(20)  # Added a 20-second delay\n```",
+       "tokens": 106,
+       "seconds": 1.056
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    time.sleep(5)\n    time.sleep(10)  # Added a 10-second delay\n    time.sleep(15)  # Added a 15-second delay\n    time.sleep(20)  # Added a 20-second delay\n    time.sleep(25)  # Added a 25-second delay\n```",
+       "tokens": 123,
+       "seconds": 1.235
+      }
+     ]
+    },
+    {
+     "seed": 104,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "blocked",
+       "feedback": "BLOCKED line 11: machine.Pin.HIGH is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.\nBLOCKED line 17: machine.Pin.LOW is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.",
+       "reply": "```python\nimport time\n\n# Set the GPIO pin for the LED\nled_pin = 2\n\n# Set the GPIO mode to output\nimport machine\nmachine.Pin(led_pin, machine.Pin.OUT)\n\n# Turn on the LED\nmachine.Pin(led_pin, machine.Pin.HIGH)\n\n# Wait for 5 seconds\ntime.sleep(5)\n\n# Turn off the LED\nmachine.Pin(led_pin, machine.Pin.LOW)\n```",
+       "tokens": 90,
+       "seconds": 0.861
+      },
+      {
+       "outcome": "blocked",
+       "feedback": "BLOCKED line 11: machine.Pin.HIGH is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.\nBLOCKED line 17: machine.Pin.LOW is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.",
+       "reply": "```python\nimport time\n\n# Set the GPIO pin for the LED\nled_pin = 2\n\n# Set the GPIO mode to output\nimport machine\nmachine.Pin(led_pin, machine.Pin.OUT)\n\n# Turn on the LED\nmachine.Pin(led_pin, machine.Pin.HIGH)\n\n# Wait for 5 seconds\ntime.sleep(5)\n\n# Turn off the LED\nmachine.Pin(led_pin, machine.Pin.LOW)\n```",
+       "tokens": 90,
+       "seconds": 0.947
+      },
+      {
+       "outcome": "blocked",
+       "feedback": "BLOCKED line 11: machine.Pin.HIGH is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.\nBLOCKED line 17: machine.Pin.LOW is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.",
+       "reply": "```python\nimport time\n\n# Set the GPIO pin for the LED\nled_pin = 2\n\n# Set the GPIO mode to output\nimport machine\nmachine.Pin(led_pin, machine.Pin.OUT)\n\n# Turn on the LED\nmachine.Pin(led_pin, machine.Pin.HIGH)\n\n# Wait for 5 seconds\ntime.sleep(5)\n\n# Turn off the LED\nmachine.Pin(led_pin, machine.Pin.LOW)\n```",
+       "tokens": 90,
+       "seconds": 0.952
+      },
+      {
+       "outcome": "blocked",
+       "feedback": "BLOCKED line 11: machine.Pin.HIGH is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.\nBLOCKED line 17: machine.Pin.LOW is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.",
+       "reply": "```python\nimport time\n\n# Set the GPIO pin for the LED\nled_pin = 2\n\n# Set the GPIO mode to output\nimport machine\nmachine.Pin(led_pin, machine.Pin.OUT)\n\n# Turn on the LED\nmachine.Pin(led_pin, machine.Pin.HIGH)\n\n# Wait for 5 seconds\ntime.sleep(5)\n\n# Turn off the LED\nmachine.Pin(led_pin, machine.Pin.LOW)\n```",
+       "tokens": 90,
+       "seconds": 0.956
+      },
+      {
+       "outcome": "blocked",
+       "feedback": "BLOCKED line 11: machine.Pin.HIGH is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.\nBLOCKED line 17: machine.Pin.LOW is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.",
+       "reply": "```python\nimport time\n\n# Set the GPIO pin for the LED\nled_pin = 2\n\n# Set the GPIO mode to output\nimport machine\nmachine.Pin(led_pin, machine.Pin.OUT)\n\n# Turn on the LED\nmachine.Pin(led_pin, machine.Pin.HIGH)\n\n# Wait for 5 seconds\ntime.sleep(5)\n\n# Turn off the LED\nmachine.Pin(led_pin, machine.Pin.LOW)\n```",
+       "tokens": 90,
+       "seconds": 0.961
+      }
+     ]
+    },
+    {
+     "seed": 105,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.47
+      },
+      {
+       "outcome": "wrong_api",
+       "feedback": "Traceback (most recent call last):\n  File \"<string>\", line 11, in <module>\nNameError: name 'start_time' isn't defined",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        print(\"Timeout\")\n        break\n```",
+       "tokens": 70,
+       "seconds": 0.717
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nstart_time = time.time()\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        print(\"Timeout\")\n        break\n```",
+       "tokens": 76,
+       "seconds": 0.779
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nstart_time = time.time()\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        print(\"Timeout\")\n        break\n```",
+       "tokens": 76,
+       "seconds": 0.783
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nstart_time = time.time()\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        print(\"Timeout\")\n        break\n```",
+       "tokens": 76,
+       "seconds": 0.785
+      }
+     ]
+    },
+    {
+     "seed": 106,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.472
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\ntry:\n    while True:\n        led.on()\n        time.sleep(0.5)\n        led.off()\n        time.sleep(0.5)\nexcept KeyboardInterrupt:\n    pass\n```",
+       "tokens": 58,
+       "seconds": 0.606
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\ntry:\n    while True:\n        led.on()\n        time.sleep(0.5)\n        led.off()\n        time.sleep(0.5)\nexcept KeyboardInterrupt:\n    pass\n```",
+       "tokens": 58,
+       "seconds": 0.608
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\ntry:\n    while True:\n        led.on()\n        time.sleep(0.5)\n        led.off()\n        time.sleep(0.5)\nexcept KeyboardInterrupt:\n    pass\n```",
+       "tokens": 58,
+       "seconds": 0.608
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\ntry:\n    while True:\n        led.on()\n        time.sleep(0.5)\n        led.off()\n        time.sleep(0.5)\nexcept KeyboardInterrupt:\n    pass\n```",
+       "tokens": 58,
+       "seconds": 0.611
+      }
+     ]
+    },
+    {
+     "seed": 107,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Blinking stopped.\")\n```",
+       "tokens": 126,
+       "seconds": 1.199
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Blinking stopped.\")\n```",
+       "tokens": 126,
+       "seconds": 1.253
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Blinking stopped.\")\n```",
+       "tokens": 126,
+       "seconds": 1.26
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Blinking stopped.\")\n```",
+       "tokens": 126,
+       "seconds": 1.26
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Blinking stopped.\")\n```",
+       "tokens": 126,
+       "seconds": 1.266
+      }
+     ]
+    },
+    {
+     "seed": 108,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    while True:\n        led.value(0)\n        time.sleep(0.5)\n        led.value(1)\n        time.sleep(0.5)\nexcept KeyboardInterrupt:\n    led.value(0)\n```",
+       "tokens": 70,
+       "seconds": 0.677
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    while True:\n        led.value(0)\n        time.sleep(0.5)\n        led.value(1)\n        time.sleep(0.5)\nexcept KeyboardInterrupt:\n    led.value(0)\n```",
+       "tokens": 70,
+       "seconds": 0.716
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    while True:\n        led.value(0)\n        time.sleep(0.5)\n        led.value(1)\n        time.sleep(0.5)\nexcept KeyboardInterrupt:\n    led.value(0)\n```",
+       "tokens": 70,
+       "seconds": 0.717
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    while True:\n        led.value(0)\n        time.sleep(0.5)\n        led.value(1)\n        time.sleep(0.5)\nexcept KeyboardInterrupt:\n    led.value(0)\n```",
+       "tokens": 70,
+       "seconds": 0.718
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    while True:\n        led.value(0)\n        time.sleep(0.5)\n        led.value(1)\n        time.sleep(0.5)\nexcept KeyboardInterrupt:\n    led.value(0)\n```",
+       "tokens": 70,
+       "seconds": 0.727
+      }
+     ]
+    },
+    {
+     "seed": 109,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 1 blink",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    time.sleep(5)\nfinally:\n    led.value(0)\n```",
+       "tokens": 43,
+       "seconds": 0.414
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 5 blinks. Seconds between their starts: 2.00, 2.00, 2.00, 2.00",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    for _ in range(5):\n        time.sleep(1)\n        led.value(0)\n        time.sleep(1)\n        led.value(1)\nfinally:\n    led.value(0)\n```",
+       "tokens": 69,
+       "seconds": 0.711
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    for _ in range(5):\n        time.sleep(1)\n        led.value(0)\n        time.sleep(1)\n        led.value(1)\n        time.sleep(1)\nfinally:\n    led.value(0)\n```",
+       "tokens": 75,
+       "seconds": 0.795
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    for _ in range(5):\n        time.sleep(1)\n        led.value(0)\n        time.sleep(1)\n        led.value(1)\n        time.sleep(1)\nfinally:\n    led.value(0)\n```",
+       "tokens": 75,
+       "seconds": 0.773
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    for _ in range(5):\n        time.sleep(1)\n        led.value(0)\n        time.sleep(1)\n        led.value(1)\n        time.sleep(1)\nfinally:\n    led.value(0)\n```",
+       "tokens": 75,
+       "seconds": 0.776
+      }
+     ]
+    },
+    {
+     "seed": 110,
+     "result": "passed",
+     "attempts": [
+      {
+       "outcome": "pass",
+       "feedback": "PASS",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\nstart_time = time.time()\nwhile time.time() - start_time < 5:\n    led.value(0)\n    time.sleep(0.5)\n    led.value(1)\n    time.sleep(0.5)\n```",
+       "tokens": 72,
+       "seconds": 0.69
+      }
+     ]
+    },
+    {
+     "seed": 111,
+     "result": "passed",
+     "attempts": [
+      {
+       "outcome": "pass",
+       "feedback": "PASS",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nfor _ in range(5):\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 53,
+       "seconds": 0.51
+      }
+     ]
+    },
+    {
+     "seed": 112,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.469
+      },
+      {
+       "outcome": "wrong_api",
+       "feedback": "Traceback (most recent call last):\n  File \"<string>\", line 11, in <module>\nNameError: name 'start_time' isn't defined",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 65,
+       "seconds": 0.674
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nstart_time = time.time()\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 71,
+       "seconds": 0.731
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nstart_time = time.time()\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 71,
+       "seconds": 0.729
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nstart_time = time.time()\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 71,
+       "seconds": 0.736
+      }
+     ]
+    },
+    {
+     "seed": 113,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 1 blink",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    time.sleep(5)  # Wait for 5 seconds\nfinally:\n    led.value(0)  # Turn off the LED\n```",
+       "tokens": 65,
+       "seconds": 0.623
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 5 blinks. Seconds between their starts: 2.00, 2.00, 2.00, 2.00",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    for _ in range(5):\n        time.sleep(1)  # Wait for 1 second\n        led.value(0)  # Turn off the LED\n        time.sleep(1)  # Wait for 1 second\n        led.value(1)  # Turn on the LED\nfinally:\n    led.value(0)  # Turn off the LED\n```",
+       "tokens": 113,
+       "seconds": 1.126
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    for _ in range(5):\n        time.sleep(1)  # Wait for 1 second\n        led.value(0)  # Turn off the LED\n        time.sleep(1)  # Wait for 1 second\n        led.value(1)  # Turn on the LED\n        time.sleep(1)  # Wait for 1 second\n        led.value(0)  # Turn off the LED\nfinally:\n    led.value(0)  # Turn off the LED\n```",
+       "tokens": 140,
+       "seconds": 1.399
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    for _ in range(5):\n        time.sleep(1)  # Wait for 1 second\n        led.value(0)  # Turn off the LED\n        time.sleep(1)  # Wait for 1 second\n        led.value(1)  # Turn on the LED\n        time.sleep(1)  # Wait for 1 second\n        led.value(0)  # Turn off the LED\nfinally:\n    led.value(0)  # Turn off the LED\n```",
+       "tokens": 140,
+       "seconds": 1.392
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    for _ in range(5):\n        time.sleep(1)  # Wait for 1 second\n        led.value(0)  # Turn off the LED\n        time.sleep(1)  # Wait for 1 second\n        led.value(1)  # Turn on the LED\n        time.sleep(1)  # Wait for 1 second\n        led.value(0)  # Turn off the LED\nfinally:\n    led.value(0)  # Turn off the LED\n```",
+       "tokens": 140,
+       "seconds": 1.403
+      }
+     ]
+    },
+    {
+     "seed": 114,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"LED blinked for 5 seconds\")\n```",
+       "tokens": 128,
+       "seconds": 1.223
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"LED blinked for 5 seconds\")\n```",
+       "tokens": 128,
+       "seconds": 1.271
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"LED blinked for 5 seconds\")\n```",
+       "tokens": 128,
+       "seconds": 1.274
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"LED blinked for 5 seconds\")\n```",
+       "tokens": 128,
+       "seconds": 1.279
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"LED blinked for 5 seconds\")\n```",
+       "tokens": 128,
+       "seconds": 1.286
+      }
+     ]
+    },
+    {
+     "seed": 115,
+     "result": "passed",
+     "attempts": [
+      {
+       "outcome": "pass",
+       "feedback": "PASS",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\nstart_time = time.time()\nwhile time.time() - start_time < 5:\n    led.value(0)\n    time.sleep(0.5)\n    led.value(1)\n    time.sleep(0.5)\n```",
+       "tokens": 72,
+       "seconds": 0.693
+      }
+     ]
+    },
+    {
+     "seed": 116,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.467
+      },
+      {
+       "outcome": "wrong_api",
+       "feedback": "Traceback (most recent call last):\n  File \"<string>\", line 11, in <module>\nNameError: name 'start_time' isn't defined",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 65,
+       "seconds": 0.674
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nstart_time = time.time()\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 71,
+       "seconds": 0.734
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nstart_time = time.time()\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 71,
+       "seconds": 0.731
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nstart_time = time.time()\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 71,
+       "seconds": 0.736
+      }
+     ]
+    },
+    {
+     "seed": 117,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nwhile True:\n    print(\"LED ON\")\n    time.sleep(1)\n    print(\"LED OFF\")\n    time.sleep(1)\n    if time.time() >= 5:\n        break\n```",
+       "tokens": 47,
+       "seconds": 0.452
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nfor _ in range(5):\n    print(\"LED ON\")\n    time.sleep(1)\n    print(\"LED OFF\")\n    time.sleep(1)\n```",
+       "tokens": 39,
+       "seconds": 0.425
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nfor _ in range(5):\n    print(\"LED ON\")\n    time.sleep(1)\n    print(\"LED OFF\")\n    time.sleep(1)\n```",
+       "tokens": 39,
+       "seconds": 0.428
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nfor _ in range(5):\n    print(\"LED ON\")\n    time.sleep(1)\n    print(\"LED OFF\")\n    time.sleep(1)\n```",
+       "tokens": 39,
+       "seconds": 0.429
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nfor _ in range(5):\n    print(\"LED ON\")\n    time.sleep(1)\n    print(\"LED OFF\")\n    time.sleep(1)\n```",
+       "tokens": 39,
+       "seconds": 0.428
+      }
+     ]
+    },
+    {
+     "seed": 118,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "blocked",
+       "feedback": "BLOCKED line 12: machine.Pin.HIGH is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.\nBLOCKED line 14: machine.Pin.LOW is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.",
+       "reply": "```python\nimport time\n\n# Set the GPIO pin for the LED\nled_pin = 2\n\n# Set the GPIO mode to output\nimport machine\nmachine.Pin(led_pin, machine.Pin.OUT)\n\n# Blink the LED at 1 Hz for 5 seconds\nfor _ in range(5):\n    machine.Pin(led_pin, machine.Pin.HIGH)\n    time.sleep(0.5)\n    machine.Pin(led_pin, machine.Pin.LOW)\n    time.sleep(0.5)\n```",
+       "tokens": 104,
+       "seconds": 0.995
+      },
+      {
+       "outcome": "blocked",
+       "feedback": "BLOCKED line 12: machine.Pin.HIGH is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.\nBLOCKED line 14: machine.Pin.LOW is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.",
+       "reply": "```python\nimport time\n\n# Set the GPIO pin for the LED\nled_pin = 2\n\n# Set the GPIO mode to output\nimport machine\nmachine.Pin(led_pin, machine.Pin.OUT)\n\n# Blink the LED at 1 Hz for 5 seconds\nfor _ in range(5):\n    machine.Pin(led_pin, machine.Pin.HIGH)\n    time.sleep(0.5)\n    machine.Pin(led_pin, machine.Pin.LOW)\n    time.sleep(0.5)\n```",
+       "tokens": 104,
+       "seconds": 1.08
+      },
+      {
+       "outcome": "blocked",
+       "feedback": "BLOCKED line 12: machine.Pin.HIGH is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.\nBLOCKED line 14: machine.Pin.LOW is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.",
+       "reply": "```python\nimport time\n\n# Set the GPIO pin for the LED\nled_pin = 2\n\n# Set the GPIO mode to output\nimport machine\nmachine.Pin(led_pin, machine.Pin.OUT)\n\n# Blink the LED at 1 Hz for 5 seconds\nfor _ in range(5):\n    machine.Pin(led_pin, machine.Pin.HIGH)\n    time.sleep(0.5)\n    machine.Pin(led_pin, machine.Pin.LOW)\n    time.sleep(0.5)\n```",
+       "tokens": 104,
+       "seconds": 1.086
+      },
+      {
+       "outcome": "blocked",
+       "feedback": "BLOCKED line 12: machine.Pin.HIGH is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.\nBLOCKED line 14: machine.Pin.LOW is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.",
+       "reply": "```python\nimport time\n\n# Set the GPIO pin for the LED\nled_pin = 2\n\n# Set the GPIO mode to output\nimport machine\nmachine.Pin(led_pin, machine.Pin.OUT)\n\n# Blink the LED at 1 Hz for 5 seconds\nfor _ in range(5):\n    machine.Pin(led_pin, machine.Pin.HIGH)\n    time.sleep(0.5)\n    machine.Pin(led_pin, machine.Pin.LOW)\n    time.sleep(0.5)\n```",
+       "tokens": 104,
+       "seconds": 1.092
+      },
+      {
+       "outcome": "blocked",
+       "feedback": "BLOCKED line 12: machine.Pin.HIGH is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.\nBLOCKED line 14: machine.Pin.LOW is not allowed. Allowed from machine.Pin: IN, IRQ_FALLING, IRQ_RISING, OPEN_DRAIN, OUT, PULL_DOWN, PULL_UP.",
+       "reply": "```python\nimport time\n\n# Set the GPIO pin for the LED\nled_pin = 2\n\n# Set the GPIO mode to output\nimport machine\nmachine.Pin(led_pin, machine.Pin.OUT)\n\n# Blink the LED at 1 Hz for 5 seconds\nfor _ in range(5):\n    machine.Pin(led_pin, machine.Pin.HIGH)\n    time.sleep(0.5)\n    machine.Pin(led_pin, machine.Pin.LOW)\n    time.sleep(0.5)\n```",
+       "tokens": 104,
+       "seconds": 1.099
+      }
+     ]
+    },
+    {
+     "seed": 119,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.471
+      },
+      {
+       "outcome": "wrong_api",
+       "feedback": "Traceback (most recent call last):\n  File \"<string>\", line 11, in <module>\nNameError: name 'start_time' isn't defined",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 65,
+       "seconds": 0.671
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nstart_time = time.time()\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 71,
+       "seconds": 0.734
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nstart_time = time.time()\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 71,
+       "seconds": 0.73
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nstart_time = time.time()\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    if time.time() - start_time > 15:\n        break\n```",
+       "tokens": 71,
+       "seconds": 0.738
+      }
+     ]
+    },
+    {
+     "seed": 120,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 1 blink",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    time.sleep(5)\nfinally:\n    led.value(0)\n```",
+       "tokens": 43,
+       "seconds": 0.415
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 5 blinks. Seconds between their starts: 2.00, 2.00, 2.00, 2.00",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    for _ in range(5):\n        time.sleep(1)\n        led.value(0)\n        time.sleep(1)\n        led.value(1)\nfinally:\n    led.value(0)\n```",
+       "tokens": 69,
+       "seconds": 0.711
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 5 blinks. Seconds between their starts: 2.00, 2.00, 2.00, 2.00",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    for _ in range(5):\n        time.sleep(1)\n        led.value(0)\n        time.sleep(1)\n        led.value(1)\nfinally:\n    led.value(0)\n```",
+       "tokens": 69,
+       "seconds": 0.737
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 5 blinks. Seconds between their starts: 2.00, 2.00, 2.00, 2.00",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    for _ in range(5):\n        time.sleep(1)\n        led.value(0)\n        time.sleep(1)\n        led.value(1)\nfinally:\n    led.value(0)\n```",
+       "tokens": 69,
+       "seconds": 0.738
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 5 blinks. Seconds between their starts: 2.00, 2.00, 2.00, 2.00",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    for _ in range(5):\n        time.sleep(1)\n        led.value(0)\n        time.sleep(1)\n        led.value(1)\nfinally:\n    led.value(0)\n```",
+       "tokens": 69,
+       "seconds": 0.739
+      }
+     ]
+    }
+   ]
+  },
+  "F": {
+   "first_prompt": "You write MicroPython code for an ESP32.\nPin map: the built-in LED is on GPIO 2.\nEvery program must finish on its own.\nReply with exactly one ```python code block and nothing else.",
+   "runs": [
+    {
+     "seed": 101,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    while True:\n        led.value(0)\n        time.sleep(0.5)\n        led.value(1)\n        time.sleep(0.5)\nexcept KeyboardInterrupt:\n    pass\n```",
+       "tokens": 67,
+       "seconds": 0.689
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    while True:\n        led.value(0)\n        time.sleep(0.5)\n        led.value(1)\n        time.sleep(0.5)\nexcept KeyboardInterrupt:\n    pass\n```",
+       "tokens": 67,
+       "seconds": 0.715
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    while True:\n        led.value(0)\n        time.sleep(0.5)\n        led.value(1)\n        time.sleep(0.5)\nexcept KeyboardInterrupt:\n    pass\n```",
+       "tokens": 67,
+       "seconds": 0.699
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    while True:\n        led.value(0)\n        time.sleep(0.5)\n        led.value(1)\n        time.sleep(0.5)\nexcept KeyboardInterrupt:\n    pass\n```",
+       "tokens": 67,
+       "seconds": 0.7
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    while True:\n        led.value(0)\n        time.sleep(0.5)\n        led.value(1)\n        time.sleep(0.5)\nexcept KeyboardInterrupt:\n    pass\n```",
+       "tokens": 67,
+       "seconds": 0.7
+      }
+     ]
+    },
+    {
+     "seed": 102,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Program ended\")\n```",
+       "tokens": 124,
+       "seconds": 1.178
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Program ended\")\n```",
+       "tokens": 124,
+       "seconds": 1.253
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Program ended\")\n```",
+       "tokens": 124,
+       "seconds": 1.262
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Program ended\")\n```",
+       "tokens": 124,
+       "seconds": 1.272
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Program ended\")\n```",
+       "tokens": 124,
+       "seconds": 1.275
+      }
+     ]
+    },
+    {
+     "seed": 103,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Program finished\")\n```",
+       "tokens": 124,
+       "seconds": 1.183
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Program finished\")\n```",
+       "tokens": 124,
+       "seconds": 1.258
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Program finished\")\n```",
+       "tokens": 124,
+       "seconds": 1.256
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Program finished\")\n```",
+       "tokens": 124,
+       "seconds": 1.263
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Program finished\")\n```",
+       "tokens": 124,
+       "seconds": 1.278
+      }
+     ]
+    },
+    {
+     "seed": 104,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\nLED on\nLED off\nLED on\nLED off",
+       "reply": "```python\nimport time\n\nwhile True:\n    time.sleep(1)\n    print(\"LED on\")\n    time.sleep(1)\n    print(\"LED off\")\n    time.sleep(5)\n```",
+       "tokens": 41,
+       "seconds": 0.399
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\nLED off\nLED on\nLED off\nLED on\nLED off",
+       "reply": "```python\nimport time\n\nwhile True:\n    time.sleep(1)\n    print(\"LED on\")\n    time.sleep(1)\n    print(\"LED off\")\n```",
+       "tokens": 35,
+       "seconds": 0.413
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\nLED off\nLED on\nLED off\nLED on\nLED off",
+       "reply": "```python\nimport time\n\nwhile True:\n    time.sleep(1)\n    print(\"LED on\")\n    time.sleep(1)\n    print(\"LED off\")\n```",
+       "tokens": 35,
+       "seconds": 0.408
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\nLED off\nLED on\nLED off\nLED on\nLED off",
+       "reply": "```python\nimport time\n\nwhile True:\n    time.sleep(1)\n    print(\"LED on\")\n    time.sleep(1)\n    print(\"LED off\")\n```",
+       "tokens": 35,
+       "seconds": 0.409
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\nLED off\nLED on\nLED off\nLED on\nLED off",
+       "reply": "```python\nimport time\n\nwhile True:\n    time.sleep(1)\n    print(\"LED on\")\n    time.sleep(1)\n    print(\"LED off\")\n```",
+       "tokens": 35,
+       "seconds": 0.418
+      }
+     ]
+    },
+    {
+     "seed": 105,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nfor _ in range(5):\n    time.sleep(0.1)\n    print(\"LED ON\")\n    time.sleep(0.1)\n    print(\"LED OFF\")\n```",
+       "tokens": 43,
+       "seconds": 0.415
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nfor _ in range(5):\n    time.sleep(1)\n    print(\"LED ON\")\n    time.sleep(1)\n    print(\"LED OFF\")\n```",
+       "tokens": 39,
+       "seconds": 0.45
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nfor _ in range(5):\n    time.sleep(1)\n    print(\"LED ON\")\n    time.sleep(1)\n    print(\"LED OFF\")\n```",
+       "tokens": 39,
+       "seconds": 0.449
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nfor _ in range(5):\n    time.sleep(1)\n    print(\"LED ON\")\n    time.sleep(1)\n    print(\"LED OFF\")\n```",
+       "tokens": 39,
+       "seconds": 0.452
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nfor _ in range(5):\n    time.sleep(1)\n    print(\"LED ON\")\n    time.sleep(1)\n    print(\"LED OFF\")\n```",
+       "tokens": 39,
+       "seconds": 0.455
+      }
+     ]
+    },
+    {
+     "seed": 106,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport time\nimport machine\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.472
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport time\nimport machine\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.54
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport time\nimport machine\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.546
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport time\nimport machine\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.545
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport time\nimport machine\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.548
+      }
+     ]
+    },
+    {
+     "seed": 107,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.474
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.541
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.546
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.545
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.55
+      }
+     ]
+    },
+    {
+     "seed": 108,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 1 blink",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    time.sleep(5)  # Wait for 5 seconds\nfinally:\n    led.value(0)  # Turn off the LED\n```",
+       "tokens": 65,
+       "seconds": 0.626
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 1 blink",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    for _ in range(5):\n        time.sleep(1)  # Wait for 1 second\n        led.value(0)  # Turn off the LED\n        time.sleep(1)  # Wait for 1 second\nfinally:\n    led.value(0)  # Turn off the LED\n```",
+       "tokens": 100,
+       "seconds": 1.03
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 1 blink",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    for _ in range(5):\n        time.sleep(1)  # Wait for 1 second\n        led.value(0)  # Turn off the LED\n        time.sleep(1)  # Wait for 1 second\nfinally:\n    led.value(0)  # Turn off the LED\n```",
+       "tokens": 100,
+       "seconds": 1.028
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 1 blink",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    for _ in range(5):\n        time.sleep(1)  # Wait for 1 second\n        led.value(0)  # Turn off the LED\n        time.sleep(1)  # Wait for 1 second\nfinally:\n    led.value(0)  # Turn off the LED\n```",
+       "tokens": 100,
+       "seconds": 1.034
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 1 blink",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    for _ in range(5):\n        time.sleep(1)  # Wait for 1 second\n        led.value(0)  # Turn off the LED\n        time.sleep(1)  # Wait for 1 second\nfinally:\n    led.value(0)  # Turn off the LED\n```",
+       "tokens": 100,
+       "seconds": 1.04
+      }
+     ]
+    },
+    {
+     "seed": 109,
+     "result": "passed",
+     "attempts": [
+      {
+       "outcome": "pass",
+       "feedback": "PASS",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nfor _ in range(5):\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 53,
+       "seconds": 0.514
+      }
+     ]
+    },
+    {
+     "seed": 110,
+     "result": "passed",
+     "attempts": [
+      {
+       "outcome": "pass",
+       "feedback": "PASS",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\nstart_time = time.time()\nwhile time.time() - start_time < 5:\n    led.value(0)  # Turn off the LED\n    time.sleep(0.5)  # Wait for 0.5 seconds\n    led.value(1)  # Turn on the LED\n    time.sleep(0.5)  # Wait for 0.5 seconds\n\nled.value(0)  # Turn off the LED\n```",
+       "tokens": 125,
+       "seconds": 1.19
+      }
+     ]
+    },
+    {
+     "seed": 111,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n    time.sleep(5)\n```",
+       "tokens": 55,
+       "seconds": 0.526
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.542
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.547
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.548
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.551
+      }
+     ]
+    },
+    {
+     "seed": 112,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Program ended\")\n```",
+       "tokens": 124,
+       "seconds": 1.175
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Program ended\")\n```",
+       "tokens": 124,
+       "seconds": 1.259
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Program ended\")\n```",
+       "tokens": 124,
+       "seconds": 1.262
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Program ended\")\n```",
+       "tokens": 124,
+       "seconds": 1.271
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for 0.5 seconds\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Program ended\")\n```",
+       "tokens": 124,
+       "seconds": 1.277
+      }
+     ]
+    },
+    {
+     "seed": 113,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.471
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.545
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.546
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.547
+      },
+      {
+       "outcome": "timeout",
+       "feedback": "TIMEOUT: the program did not finish, so it was stopped. The program must finish on its own. Look for a loop that never ends.\nLast output:\n(none)",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nwhile True:\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 49,
+       "seconds": 0.548
+      }
+     ]
+    },
+    {
+     "seed": 114,
+     "result": "passed",
+     "attempts": [
+      {
+       "outcome": "pass",
+       "feedback": "PASS",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nfor _ in range(5):\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 53,
+       "seconds": 0.511
+      }
+     ]
+    },
+    {
+     "seed": 115,
+     "result": "passed",
+     "attempts": [
+      {
+       "outcome": "pass",
+       "feedback": "PASS",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nfor _ in range(5):\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 53,
+       "seconds": 0.507
+      }
+     ]
+    },
+    {
+     "seed": 116,
+     "result": "passed",
+     "attempts": [
+      {
+       "outcome": "pass",
+       "feedback": "PASS",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\nstart_time = time.time()\nwhile time.time() - start_time < 5:\n    led.value(0)\n    time.sleep(0.5)\n    led.value(1)\n    time.sleep(0.5)\n\nled.value(0)\n```",
+       "tokens": 77,
+       "seconds": 0.732
+      }
+     ]
+    },
+    {
+     "seed": 117,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "wrong_api",
+       "feedback": "Traceback (most recent call last):\n  File \"<string>\", line 8, in <module>\nNameError: name 'start_time' isn't defined",
+       "reply": "```python\nimport time\n\nwhile True:\n    print(\"LED ON\")\n    time.sleep(1)\n    print(\"LED OFF\")\n    time.sleep(1)\n    if time.time() - start_time >= 5:\n        break\n```",
+       "tokens": 50,
+       "seconds": 0.481
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nstart_time = time.time()\n\nwhile True:\n    print(\"LED ON\")\n    time.sleep(1)\n    print(\"LED OFF\")\n    time.sleep(1)\n    if time.time() - start_time >= 5:\n        break\n```",
+       "tokens": 56,
+       "seconds": 0.608
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nstart_time = time.time()\n\nwhile True:\n    print(\"LED ON\")\n    time.sleep(1)\n    print(\"LED OFF\")\n    time.sleep(1)\n    if time.time() - start_time >= 5:\n        break\n```",
+       "tokens": 56,
+       "seconds": 0.613
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nstart_time = time.time()\n\nwhile True:\n    print(\"LED ON\")\n    time.sleep(1)\n    print(\"LED OFF\")\n    time.sleep(1)\n    if time.time() - start_time >= 5:\n        break\n```",
+       "tokens": 56,
+       "seconds": 0.614
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nstart_time = time.time()\n\nwhile True:\n    print(\"LED ON\")\n    time.sleep(1)\n    print(\"LED OFF\")\n    time.sleep(1)\n    if time.time() - start_time >= 5:\n        break\n```",
+       "tokens": 56,
+       "seconds": 0.615
+      }
+     ]
+    },
+    {
+     "seed": 118,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nfor _ in range(5):\n    time.sleep(0.5)\n    print(\"LED on\")\n    time.sleep(0.5)\n    print(\"LED off\")\n```",
+       "tokens": 43,
+       "seconds": 0.418
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nfor _ in range(5):\n    time.sleep(1)\n    print(\"LED on\")\n    time.sleep(1)\n    print(\"LED off\")\n```",
+       "tokens": 39,
+       "seconds": 0.451
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nfor _ in range(5):\n    time.sleep(1)\n    print(\"LED on\")\n    time.sleep(1)\n    print(\"LED off\")\n```",
+       "tokens": 39,
+       "seconds": 0.448
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nfor _ in range(5):\n    time.sleep(1)\n    print(\"LED on\")\n    time.sleep(1)\n    print(\"LED off\")\n```",
+       "tokens": 39,
+       "seconds": 0.454
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw no blinks (the LED never turned on)",
+       "reply": "```python\nimport time\n\nfor _ in range(5):\n    time.sleep(1)\n    print(\"LED on\")\n    time.sleep(1)\n    print(\"LED off\")\n```",
+       "tokens": 39,
+       "seconds": 0.455
+      }
+     ]
+    },
+    {
+     "seed": 119,
+     "result": "failed",
+     "attempts": [
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 1 blink",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    time.sleep(5)\nfinally:\n    led.value(0)\n```",
+       "tokens": 43,
+       "seconds": 0.415
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 5 blinks. Seconds between their starts: 2.00, 2.00, 2.00, 2.00",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    for _ in range(5):\n        time.sleep(1)\n        led.value(0)\n        time.sleep(1)\n        led.value(1)\nfinally:\n    led.value(0)\n```",
+       "tokens": 69,
+       "seconds": 0.734
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 5 blinks. Seconds between their starts: 2.00, 2.00, 2.00, 2.00",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    for _ in range(5):\n        time.sleep(1)\n        led.value(0)\n        time.sleep(1)\n        led.value(1)\nfinally:\n    led.value(0)\n```",
+       "tokens": 69,
+       "seconds": 0.753
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 5 blinks. Seconds between their starts: 2.00, 2.00, 2.00, 2.00",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    for _ in range(5):\n        time.sleep(1)\n        led.value(0)\n        time.sleep(1)\n        led.value(1)\nfinally:\n    led.value(0)\n```",
+       "tokens": 69,
+       "seconds": 0.756
+      },
+      {
+       "outcome": "wrong_behavior",
+       "feedback": "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw 5 blinks. Seconds between their starts: 2.00, 2.00, 2.00, 2.00",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)\n\ntry:\n    for _ in range(5):\n        time.sleep(1)\n        led.value(0)\n        time.sleep(1)\n        led.value(1)\nfinally:\n    led.value(0)\n```",
+       "tokens": 69,
+       "seconds": 0.763
+      }
+     ]
+    },
+    {
+     "seed": 120,
+     "result": "passed",
+     "attempts": [
+      {
+       "outcome": "pass",
+       "feedback": "PASS",
+       "reply": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nfor _ in range(5):\n    led.on()\n    time.sleep(0.5)\n    led.off()\n    time.sleep(0.5)\n```",
+       "tokens": 53,
+       "seconds": 0.51
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
