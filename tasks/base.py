@@ -1,0 +1,30 @@
+"""What every task has: a prompt for the model and a checker for the harness."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from harness.runner import RunResult
+
+
+@dataclass(frozen=True)
+class Verdict:
+    passed: bool
+    message: str = "PASS"  # feedback for the model if the check fails
+
+
+@dataclass(frozen=True)
+class Task:
+    id: int
+    name: str
+    prompt: str     # the model sees this
+    timeout: float  # seconds the code may run
+    check: Callable[[RunResult], Verdict]  # the model never sees this
+
+
+def fail(expected: str, saw: str) -> Verdict:
+    """Build the feedback for a failed check.
+
+    The model sees this text, so it must not include an answer the model was
+    supposed to work out, such as the list of primes.
+    """
+    return Verdict(False, f"FAIL: expected {expected}, saw {saw}")

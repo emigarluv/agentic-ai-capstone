@@ -1,6 +1,7 @@
 """Settings for the whole harness, kept in one place."""
 
 import os
+from pathlib import Path
 
 # The USB serial port. If macOS gives the board a new name, set ESP32_PORT
 # instead of editing this file.
@@ -21,3 +22,13 @@ ALLOWED_TIMERS = (0, 1, 2)
 CONNECT_TIMEOUT = 15  # connect, soft-reset, and get ready to run code
 RESET_TIMEOUT = 15    # one try at resetting the board after a run
 BOOT_WAIT = 2         # wait for MicroPython to start after a hard reset
+
+# The model, served by llama-server through its OpenAI-compatible API.
+MODEL_URL = os.environ.get("MODEL_URL", "http://localhost:8080/v1")
+MODEL_TIMEOUT = 120  # seconds to wait for one reply
+TEMPERATURE = 0.2
+MAX_TOKENS = 1024    # longest reply allowed, so a rambling model can't run forever
+DEFAULT_SEED = 42
+
+MAX_ATTEMPTS = 5
+RUNS_DIR = Path(__file__).resolve().parent.parent / "runs"
