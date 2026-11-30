@@ -1,0 +1,23 @@
+{
+  "started": "2026-11-30T16:50:36",
+  "task": 3,
+  "name": "sos",
+  "prompt": "Blink SOS in Morse code on the LED one time. Use 200 ms for a short blink and 600 ms for a long blink. Keep the LED off for at least 200 ms between blinks.",
+  "timeout": 15,
+  "model": "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+  "seed": 42,
+  "temperature": 0.2,
+  "max_tokens": 1024,
+  "max_attempts": 5,
+  "arm": "not_wired",
+  "result": "failed",
+  "outcomes": [
+    "wrong_behavior",
+    "wrong_behavior",
+    "wrong_behavior",
+    "wrong_behavior",
+    "wrong_behavior"
+  ],
+  "attempts": 5,
+  "error": ""
+}
