@@ -112,8 +112,8 @@ class Task2Test(unittest.TestCase):
         run.lines = [OutputLine(0, "anything")]
         self.assertTrue(TASKS[2].check(run).passed)
 
-    def test_feedback_says_what_the_led_did(self):
-        start = "FAIL: expected 5 blinks, each starting about 1 second after the one before, saw "
+    def test_feedback_says_what_the_led_did_without_explaining_the_goal(self):
+        start = "FAIL: expected the LED to blink at 1 Hz for 5 seconds, saw "
         cases = {
             "no blinks (the LED never turned on)": [(0, 5000)],
             "1 blink": [(1, 5000)],
@@ -126,8 +126,160 @@ class Task2Test(unittest.TestCase):
                 self.assertEqual(self.check(*steps).message, start + saw)
 
         verdict = self.check(*[(1, 500), (0, 500)] * 4, (1, 2000), (0, 100))
-        self.assertEqual(verdict.message, "FAIL: expected each blink to last less than 1 second, "
-                                          "saw the last blink stay on for 2.00 seconds")
+        self.assertEqual(verdict.message, start + "the last blink stay on for 2.00 seconds")
+
+
+S, L = 200, 600  # ms
+
+
+def blink_steps(*lengths, gap=200):
+    """Make steps for led_run(): blinks of these lengths with the same gap after each."""
+    return [step for length in lengths for step in ((1, length), (0, gap))]
+
+
+class Task3Test(unittest.TestCase):
+    SOS = (S, S, S, L, L, L, S, S, S)
+
+    def verdicts(self, steps):
+        """Check the same blinks with the spy's first reading at different times."""
+        for first_reading in (0, 17, 49):
+            with self.subTest(steps=steps, first_reading=first_reading):
+                yield TASKS[3].check(led_run((0, 60), *steps, first_reading=first_reading))
+
+    def test_uses_the_pin_spy(self):
+        self.assertTrue(TASKS[3].watch_led)
+
+    def test_passes_sos(self):
+        s, o = blink_steps(S, S, S), blink_steps(L, L, L)
+        cases = {
+            "even gaps": blink_steps(*self.SOS),
+            "longer gaps between letters": s + [(0, 400)] + o + [(0, 400)] + s,
+            "long gaps everywhere": blink_steps(*self.SOS, gap=500),
+            "a little slow": blink_steps(*[n + 40 for n in self.SOS], gap=240),
+            "a little fast": blink_steps(*[n - 40 for n in self.SOS], gap=160),
+            "still on at the end": blink_steps(*self.SOS)[:-1],
+        }
+        for name, steps in cases.items():
+            for verdict in self.verdicts(steps):
+                self.assertTrue(verdict.passed, f"{name}: {verdict.message}")
+
+    def test_fails_wrong_patterns(self):
+        cases = {
+            "OSO": (L, L, L, S, S, S, L, L, L),
+            "SOO": (S, S, S, L, L, L, L, L, L),
+            "only S": (S, S, S),
+            "missing the last blink": self.SOS[:-1],
+            "one extra blink": self.SOS + (S,),
+            "sent twice": self.SOS * 2,
+            "all short": (S,) * 9,
+            "all long": (L,) * 9,
+        }
+        for name, lengths in cases.items():
+            for verdict in self.verdicts(blink_steps(*lengths)):
+                self.assertFalse(verdict.passed, name)
+                self.assertTrue(verdict.message.startswith(
+                    "FAIL: expected SOS in Morse code, saw short" if lengths[0] == S
+                    else "FAIL: expected SOS in Morse code, saw long"))
+
+    def test_fails_wrong_blink_lengths(self):
+        for wrong in (40, 360, 440, 760, 1200):
+            for place in (0, 4, 8):
+                lengths = list(self.SOS)
+                lengths[place] = wrong
+                for verdict in self.verdicts(blink_steps(*lengths)):
+                    self.assertFalse(verdict.passed, f"blink {place + 1} is {wrong} ms")
+
+    def test_fails_gaps_that_are_too_short(self):
+        for gap in (10, 40):
+            for verdict in self.verdicts(blink_steps(*self.SOS, gap=gap)):
+                self.assertFalse(verdict.passed, f"gap is {gap} ms")
+
+        # One short gap is enough to fail, and the feedback says where it is.
+        steps = blink_steps(*self.SOS)
+        steps[7] = (0, 50)  # the gap after blink 4
+        self.assertEqual(TASKS[3].check(led_run(*steps)).message,
+                         "FAIL: expected the LED to be off for at least 200 ms between blinks, "
+                         "saw about 50 ms off after blink 4")
+
+    def test_ignores_what_the_program_prints(self):
+        run = led_run((0, 5000))
+        run.lines = [OutputLine(0, "... --- ...")]
+        self.assertFalse(TASKS[3].check(run).passed)
+
+        run = led_run(*blink_steps(*self.SOS))
+        run.lines = [OutputLine(0, "anything")]
+        self.assertTrue(TASKS[3].check(run).passed)
+
+    def test_feedback_says_what_the_led_did_without_giving_the_answer(self):
+        cases = {
+            "SOS in Morse code, saw no blinks (the LED never turned on)": [(0, 5000)],
+            "SOS in Morse code, saw long, short, long": blink_steps(L, S, L),
+            "SOS in Morse code, saw " + ", ".join(["long"] * 12) + ", ...":
+                blink_steps(*[L] * 13),
+            "every blink to last about 200 ms (short) or 600 ms (long), "
+            "saw blink 2 last about 1000 ms": blink_steps(S, 1000, S),
+        }
+        for text, steps in cases.items():
+            with self.subTest(text):
+                # The whole message is checked, so nothing extra can give away the answer.
+                self.assertEqual(TASKS[3].check(led_run(*steps)).message,
+                                 "FAIL: expected " + text)
+
+
+class Task4Test(unittest.TestCase):
+    # Written out here, not copied from t04_primes.py, so a mistake there fails.
+    PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47,
+              53, 59, 61, 67, 71, 73, 79, 83, 89, 97]
+    START = "FAIL: expected the prime numbers below 100, one per line and nothing else, saw "
+
+    def check(self, *lines):
+        return TASKS[4].check(run_with(*[(0, str(line)) for line in lines]))
+
+    def test_does_not_need_the_pin_spy(self):
+        self.assertFalse(TASKS[4].watch_led)
+
+    def test_passes_the_exact_primes(self):
+        self.assertTrue(self.check(*self.PRIMES).passed)
+        self.assertTrue(self.check("", *[f" {prime} " for prime in self.PRIMES], "").passed)
+
+    def test_fails_anything_else(self):
+        primes = self.PRIMES
+        cases = {
+            "no output": [],
+            "includes 1": [1, *primes],
+            "missing 2": primes[1:],
+            "missing 97": primes[:-1],
+            "includes 9": sorted([*primes, 9]),
+            "includes 101": [*primes, 101],
+            "9 instead of 7": [9 if prime == 7 else prime for prime in primes],
+            "printed twice": primes * 2,
+            "one number repeated": [2, *primes],
+            "backward": primes[::-1],
+            "a list on one line": [primes],
+            "commas on one line": [", ".join(map(str, primes))],
+            "a title": ["Primes:", *primes],
+            "a message at the end": [*primes, "done"],
+            "words on each line": [f"{prime} is prime" for prime in primes],
+            "decimals": [f"{prime}.0" for prime in primes],
+        }
+        for name, lines in cases.items():
+            with self.subTest(name):
+                verdict = self.check(*lines)
+                self.assertFalse(verdict.passed)
+                self.assertTrue(verdict.message.startswith(self.START))
+
+    def test_feedback_shows_the_output_without_giving_the_answer(self):
+        cases = {
+            "no output": [],
+            "3 line(s): '1', '4', '6'": [1, 4, 6],
+            "1 line(s): '[1, 4]'": [[1, 4]],
+            "1 line(s): '" + "x" * 40 + "...'": ["x" * 41],
+            "31 line(s): " + ", ".join(["'1'"] * 30) + ", ...": [1] * 31,
+        }
+        for saw, lines in cases.items():
+            with self.subTest(saw):
+                # The whole message is checked, so nothing extra can give away the answer.
+                self.assertEqual(self.check(*lines).message, self.START + saw)
 
 
 if __name__ == "__main__":

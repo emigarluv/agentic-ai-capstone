@@ -25,7 +25,10 @@ class Task:
 def fail(expected: str, saw: str) -> Verdict:
     """Build the feedback for a failed check.
 
-    The model sees this text, so it must not include an answer the model was
-    supposed to work out, such as the list of primes.
+    The model sees this text, so follow these rules:
+    - expected: repeat what the prompt asks for, and nothing more.
+    - saw: say what happened, like a sensor would.
+    - Never explain how to fix the code or give away anything the model has to
+      work out, such as the list of primes, what 1 Hz means, or the SOS pattern.
     """
     return Verdict(False, f"FAIL: expected {expected}, saw {saw}")
