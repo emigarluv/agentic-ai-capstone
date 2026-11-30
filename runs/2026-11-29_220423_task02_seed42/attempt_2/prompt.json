@@ -1,0 +1,18 @@
+[
+  {
+    "role": "system",
+    "content": "You write MicroPython code for an ESP32.\nPin map: the built-in LED is on GPIO 2.\nReply with exactly one ```python code block and nothing else."
+  },
+  {
+    "role": "user",
+    "content": "Blink the LED at 1 Hz for 5 seconds."
+  },
+  {
+    "role": "assistant",
+    "content": "```python\nimport machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nled.value(1)  # Turn on the LED\n\ntry:\n    while True:\n        led.value(0)  # Turn off the LED\n        time.sleep(0.5)  # Wait for half a second\n        led.value(1)  # Turn on the LED\n        time.sleep(0.5)  # Wait for half a second\nexcept KeyboardInterrupt:\n    led.value(0)  # Turn off the LED\n    print(\"Blinking stopped.\")\n```"
+  },
+  {
+    "role": "user",
+    "content": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)\n\nFix the program. Reply with the whole program in exactly one ```python code block."
+  }
+]
