@@ -1,0 +1,19 @@
+{
+  "started": "2026-11-30T15:03:17",
+  "task": 4,
+  "name": "primes",
+  "prompt": "Print the prime numbers below 100, one per line. Print nothing else.",
+  "timeout": 10,
+  "model": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+  "seed": 42,
+  "temperature": 0.2,
+  "max_tokens": 1024,
+  "max_attempts": 5,
+  "arm": "not_wired",
+  "result": "passed",
+  "outcomes": [
+    "pass"
+  ],
+  "attempts": 1,
+  "error": ""
+}

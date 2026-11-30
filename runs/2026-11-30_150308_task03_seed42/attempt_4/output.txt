@@ -1,0 +1,4 @@
+[  0.24 s] Traceback (most recent call last):
+[  0.24 s]   File "<string>", line 12, in <module>
+[  0.24 s]   File "<string>", line 9, in blink_sos
+[  0.24 s] AttributeError: 'int' object has no attribute 'value'

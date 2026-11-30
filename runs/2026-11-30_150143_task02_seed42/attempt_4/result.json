@@ -1,0 +1,17 @@
+{
+  "outcome": "timeout",
+  "feedback": "TIMEOUT: the program was still running after 15 s.\nLast output:\n(none)",
+  "reply": {
+    "finish_reason": "stop",
+    "prompt_tokens": 566,
+    "completion_tokens": 122
+  },
+  "run": {
+    "status": "timeout",
+    "lines": [],
+    "error": "",
+    "duration": 15.020911000086926,
+    "recovery": "soft_reset",
+    "led_problem": ""
+  }
+}

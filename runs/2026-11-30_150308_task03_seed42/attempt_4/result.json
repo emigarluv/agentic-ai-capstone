@@ -1,0 +1,34 @@
+{
+  "outcome": "wrong_api",
+  "feedback": "Traceback (most recent call last):\n  File \"<string>\", line 12, in <module>\n  File \"<string>\", line 9, in blink_sos\nAttributeError: 'int' object has no attribute 'value'",
+  "reply": {
+    "finish_reason": "stop",
+    "prompt_tokens": 521,
+    "completion_tokens": 66
+  },
+  "run": {
+    "status": "error",
+    "lines": [
+      {
+        "t": 0.24248025007545948,
+        "text": "Traceback (most recent call last):"
+      },
+      {
+        "t": 0.2424929999979213,
+        "text": "  File \"<string>\", line 12, in <module>"
+      },
+      {
+        "t": 0.24249333306215703,
+        "text": "  File \"<string>\", line 9, in blink_sos"
+      },
+      {
+        "t": 0.24249383306596428,
+        "text": "AttributeError: 'int' object has no attribute 'value'"
+      }
+    ],
+    "error": "Traceback (most recent call last):\n  File \"<string>\", line 12, in <module>\n  File \"<string>\", line 9, in blink_sos\nAttributeError: 'int' object has no attribute 'value'",
+    "duration": 0.2845040000975132,
+    "recovery": "soft_reset",
+    "led_problem": ""
+  }
+}
