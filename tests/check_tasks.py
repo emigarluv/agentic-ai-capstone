@@ -11,6 +11,7 @@ from pathlib import Path
 
 from harness.loop import HARNESS_ERROR, PASS, WRONG_BEHAVIOR, judge, run_safely
 from tasks import TASKS
+from tasks.led import draw
 
 SOLUTIONS = Path(__file__).parent / "solutions"
 
@@ -38,6 +39,8 @@ def main() -> int:
             failures += not ok
             print(f"  {'PASS' if ok else 'FAIL'}: {program.name} gave {outcome}, expected {expected}")
             print(f"        checker said: {message}")
+            if run and run.led:
+                print(f"        LED: {draw(run.led)}")
             if outcome == HARNESS_ERROR or (run and not run.board_ready):
                 print("\nSTOPPED: check the USB cable, press EN on the board, then try again.")
                 return 1

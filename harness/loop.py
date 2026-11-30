@@ -17,6 +17,7 @@ from harness.runlog import RunLog
 from harness.runner import RunResult
 from harness.safety import SafetyResult
 from tasks.base import Task
+from tasks.led import draw
 
 # How one attempt can end.
 PASS = "pass"
@@ -167,6 +168,8 @@ def _run_attempts(task: Task, model: Model, log: RunLog,
                 if task.watch_led:
                     readings = "".join(f"{r.ms},{r.value}\n" for r in run.led)
                     log.save(f"{folder}/led.csv", "ms,led\n" + readings)
+                    show(f"--- LED pin (# = on, . = off, one reading every "
+                         f"{config.SPY_EVERY_MS} ms) ---\n{draw(run.led) or '(no readings)'}")
             outcome, feedback = judge(task, checked, run)
 
         feedback = _shorten(feedback)

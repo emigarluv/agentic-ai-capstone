@@ -55,8 +55,9 @@ class LoopTest(unittest.TestCase):
 
     def solve(self, replies, runs=(), task=TASK):
         self.model = FakeModel(*replies)
+        self.shown = []
         with patch.object(runner, "run_code", side_effect=list(runs)) as self.board:
-            return loop.solve(task, self.model, self.runs_dir, show=lambda text: None)
+            return loop.solve(task, self.model, self.runs_dir, show=self.shown.append)
 
     def read(self, result, name):
         return (Path(result.folder) / name).read_text()
@@ -180,6 +181,7 @@ class LoopTest(unittest.TestCase):
         self.assertEqual(result.result, loop.PASSED)
         self.assertEqual(seen, [[LedReading(0, 0), LedReading(50, 1)]])
         self.assertEqual(self.read(result, "attempt_1/led.csv"), "ms,led\n0,0\n50,1\n")
+        self.assertTrue(any(text.endswith("\n.#") for text in self.shown))
         self.assertNotIn("led", self.read_json(result, "attempt_1/result.json")["run"])
 
     def test_missing_led_readings_are_not_counted_and_cannot_pass(self):

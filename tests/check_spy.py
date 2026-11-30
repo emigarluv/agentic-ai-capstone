@@ -9,7 +9,7 @@ from pathlib import Path
 
 from harness import config, runner
 from harness.loop import run_safely
-from tasks.led import find_blinks
+from tasks.led import draw, find_blinks
 
 PROGRAMS = Path(__file__).parent / "programs"
 # Readings are about 50 ms apart, so a blink's length can be off by a bit more.
@@ -47,11 +47,6 @@ def run_program(name, timeout, expected=runner.OK):
     check("readings arrived and can be trusted", len(run.led) >= 2 and not run.led_problem,
           run.led_problem)
     return run, find_blinks(run.led), [line.text for line in run.lines]
-
-
-def draw(readings):
-    """Draw one character for each reading: # = on, . = off."""
-    return "".join("#" if reading.value else "." for reading in readings[:120])
 
 
 def check_lengths(blinks, expected):

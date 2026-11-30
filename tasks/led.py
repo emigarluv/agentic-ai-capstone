@@ -33,3 +33,8 @@ def find_blinks(readings: list[LedReading]) -> list[Blink]:
     if start is not None:
         blinks.append(Blink(start, readings[-1].ms))
     return blinks
+
+
+def draw(readings: list[LedReading]) -> str:
+    """Draw one character for each reading: # = on, . = off."""
+    return "".join("#" if reading.value else "." for reading in readings)
