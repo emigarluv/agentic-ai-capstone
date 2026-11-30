@@ -1,2 +1,3 @@
 esp-venv/
 *.bin
+__pycache__/

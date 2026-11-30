@@ -1,0 +1,23 @@
+"""Settings for the whole harness, kept in one place."""
+
+import os
+
+# The USB serial port. If macOS gives the board a new name, set ESP32_PORT
+# instead of editing this file.
+PORT = os.environ.get("ESP32_PORT", "/dev/cu.usbserial-0001")
+
+LED_PIN = 2
+
+# Pins the model's code may use: the LED (2) and the OLED (21 and 22).
+# Pin 32 is left out on purpose. The ARM switch connects it to ground, so
+# setting it to output HIGH could cause a short.
+ALLOWED_PINS = (2, 21, 22)
+
+# Timers the model's code may use. Timer 3 is reserved for the pin spy.
+ALLOWED_TIMERS = (0, 1, 2)
+
+# Time limits in seconds. Each task sets its own limit for the model's code;
+# these two cover the harness's own work.
+CONNECT_TIMEOUT = 15  # connect, soft-reset, and get ready to run code
+RESET_TIMEOUT = 15    # one try at resetting the board after a run
+BOOT_WAIT = 2         # wait for MicroPython to start after a hard reset
