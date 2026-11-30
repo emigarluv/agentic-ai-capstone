@@ -1,0 +1,17 @@
+{
+  "outcome": "wrong_behavior",
+  "feedback": "FAIL: expected SOS in Morse code, saw no blinks (the LED never turned on)",
+  "reply": {
+    "finish_reason": "stop",
+    "prompt_tokens": 590,
+    "completion_tokens": 119
+  },
+  "run": {
+    "status": "ok",
+    "lines": [],
+    "error": "",
+    "duration": 6.885076667065732,
+    "recovery": "soft_reset",
+    "led_problem": ""
+  }
+}
