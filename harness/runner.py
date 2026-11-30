@@ -39,12 +39,22 @@ class OutputLine:
 
 
 @dataclass
+class LedReading:
+    ms: int     # milliseconds since the spy started, timed on the board
+    value: int  # 1 = on, 0 = off
+
+
+@dataclass
 class RunResult:
     status: str
     lines: list[OutputLine] = field(default_factory=list)
     error: str = ""        # board traceback, or details of a harness problem
     duration: float = 0.0  # seconds from board ready to the end of the run
     recovery: str = FAILED
+
+    # Filled in by wrapper.py after the run, if the pin spy was used.
+    led: list[LedReading] = field(default_factory=list)
+    led_problem: str = ""  # why the readings can't be trusted
 
     @property
     def board_ready(self) -> bool:

@@ -10,7 +10,7 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from harness import config, runner, safety
+from harness import config, runner, safety, wrapper
 from harness.format_check import FORMAT_ERROR, extract_code
 from harness.llm import Model, ModelError
 from harness.runlog import RunLog
@@ -56,7 +56,8 @@ class TaskResult:
 
 # --- Running and judging code. V2 can turn these two functions into tools. ---
 
-def run_safely(code: str, timeout: float) -> tuple[SafetyResult, RunResult | None]:
+def run_safely(code: str, timeout: float,
+               watch_led: bool = False) -> tuple[SafetyResult, RunResult | None]:
     """Run code only if the safety filter allows it.
 
     This must stay the only place that gives the model's code to the runner.
@@ -65,7 +66,10 @@ def run_safely(code: str, timeout: float) -> tuple[SafetyResult, RunResult | Non
     if not checked.safe:
         return checked, None
     # Step 9 adds the ARM switch check here.
-    return checked, runner.run_code(code, timeout)
+    program, tag = wrapper.wrap(code, watch_led)
+    run = runner.run_code(program, timeout)
+    wrapper.unwrap(run, tag)
+    return checked, run
 
 
 def judge(task: Task, checked: SafetyResult, run: RunResult | None) -> tuple[str, str]:
@@ -80,6 +84,10 @@ def judge(task: Task, checked: SafetyResult, run: RunResult | None) -> tuple[str
                          f"Last output:\n{last_lines}")
     if run.status == runner.ERROR:
         return _error_outcome(run.error), run.error
+
+    if run.led_problem:
+        # The model can't use the spy's timer, so missing readings aren't its fault.
+        return HARNESS_ERROR, run.led_problem
 
     verdict = task.check(run)
     return (PASS if verdict.passed else WRONG_BEHAVIOR), verdict.message
@@ -151,11 +159,14 @@ def _run_attempts(task: Task, model: Model, log: RunLog,
             outcome, feedback = FORMAT, FORMAT_ERROR
         else:
             log.save(f"{folder}/code.py", code)
-            checked, run = run_safely(code, task.timeout)
+            checked, run = run_safely(code, task.timeout, task.watch_led)
             if run is not None:
                 output = "".join(f"[{line.t:6.2f} s] {line.text}\n" for line in run.lines)
                 log.save(f"{folder}/output.txt", output)
                 show(f"--- Board output ---\n{output or '(none)'}")
+                if task.watch_led:
+                    readings = "".join(f"{r.ms},{r.value}\n" for r in run.led)
+                    log.save(f"{folder}/led.csv", "ms,led\n" + readings)
             outcome, feedback = judge(task, checked, run)
 
         feedback = _shorten(feedback)
@@ -165,7 +176,7 @@ def _run_attempts(task: Task, model: Model, log: RunLog,
             "reply": {"finish_reason": reply.finish_reason,
                       "prompt_tokens": reply.prompt_tokens,
                       "completion_tokens": reply.completion_tokens},
-            "run": asdict(run) if run else None,
+            "run": _run_details(run),
         })
         show(f"--- Result: {outcome} ---\n{feedback}")
 
@@ -186,6 +197,14 @@ def _run_attempts(task: Task, model: Model, log: RunLog,
         ]
 
     return TaskResult(FAILED, outcomes)
+
+
+def _run_details(run: RunResult | None) -> dict | None:
+    if run is None:
+        return None
+    details = asdict(run)
+    del details["led"]  # these are saved in led.csv instead
+    return details
 
 
 def _shorten(text: str) -> str:

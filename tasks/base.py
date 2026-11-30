@@ -19,6 +19,7 @@ class Task:
     prompt: str     # the model sees this
     timeout: float  # seconds the code may run
     check: Callable[[RunResult], Verdict]  # the model never sees this
+    watch_led: bool = False  # run the pin spy, so check() can use run.led
 
 
 def fail(expected: str, saw: str) -> Verdict:

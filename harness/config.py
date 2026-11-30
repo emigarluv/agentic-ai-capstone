@@ -17,6 +17,13 @@ ALLOWED_PINS = (2, 21, 22)
 # Timers the model's code may use. Timer 3 is reserved for the pin spy.
 ALLOWED_TIMERS = (0, 1, 2)
 
+# The pin spy reads the LED pin every 50 ms (20 times a second). If a gap
+# between readings is too long, a short blink could be missed, so the readings
+# aren't trusted. Task 3's shortest blink will be 200 ms.
+SPY_TIMER = 3
+SPY_EVERY_MS = 50
+SPY_MAX_GAP_MS = 150
+
 # Time limits in seconds. Each task sets its own limit for the model's code;
 # these two cover the harness's own work.
 CONNECT_TIMEOUT = 15  # connect, soft-reset, and get ready to run code

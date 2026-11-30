@@ -31,7 +31,8 @@ def main() -> int:
             # A bad program must run and then fail the checker. If it crashes or is
             # blocked, it never reaches the checker, so it doesn't test it.
             expected = PASS if program.name.startswith("good") else WRONG_BEHAVIOR
-            checked, run = run_safely(program.read_text(), task.timeout)
+            checked, run = run_safely(program.read_text(), task.timeout,
+                                      task.watch_led)
             outcome, message = judge(task, checked, run)
             ok = outcome == expected and not run.error if run else False
             failures += not ok

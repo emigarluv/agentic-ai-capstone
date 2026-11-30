@@ -1,14 +1,15 @@
 """Loop tests that use a fake model and a fake board."""
 
+import dataclasses
 import json
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from harness import config, loop, runner
+from harness import config, loop, runner, wrapper
 from harness.llm import ModelError, Reply
-from harness.runner import OutputLine, RunResult
+from harness.runner import LedReading, OutputLine, RunResult
 from tasks import TASKS
 
 PROJECT = Path(__file__).resolve().parent.parent
@@ -27,7 +28,7 @@ TOO_FAST = board_run(gap=0)
 
 
 def traceback(error):
-    return f'Traceback (most recent call last):\n  File "<stdin>", line 1, in <module>\n{error}'
+    return f'Traceback (most recent call last):\n  File "<string>", line 1, in <module>\n{error}'
 
 
 class FakeModel:
@@ -52,10 +53,10 @@ class LoopTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.runs_dir = Path(folder.name) / "runs"
 
-    def solve(self, replies, runs=()):
+    def solve(self, replies, runs=(), task=TASK):
         self.model = FakeModel(*replies)
         with patch.object(runner, "run_code", side_effect=list(runs)) as self.board:
-            return loop.solve(TASK, self.model, self.runs_dir, show=lambda text: None)
+            return loop.solve(task, self.model, self.runs_dir, show=lambda text: None)
 
     def read(self, result, name):
         return (Path(result.folder) / name).read_text()
@@ -68,7 +69,8 @@ class LoopTest(unittest.TestCase):
     def test_passes_on_the_first_attempt(self):
         result = self.solve([REPLY], [GOOD])
         self.assertEqual((result.result, result.outcomes), (loop.PASSED, [loop.PASS]))
-        self.board.assert_called_once_with(CODE + "\n", TASK.timeout)
+        program, _ = wrapper.wrap(CODE + "\n", watch_led=False)
+        self.board.assert_called_once_with(program, TASK.timeout)
 
     def test_repairs_its_code_after_feedback(self):
         result = self.solve([REPLY, REPLY], [TOO_FAST, GOOD])
@@ -161,6 +163,30 @@ class LoopTest(unittest.TestCase):
         result = self.solve([REPLY], [board_run(recovery=runner.FAILED)])
         self.assertEqual(result.result, loop.PASSED)
         self.assertIn("Press EN", result.error)
+
+    # --- The pin spy ---
+
+    def test_led_readings_reach_the_checker_and_the_log(self):
+        seen = []
+        task = dataclasses.replace(TASK, watch_led=True,
+                                   check=lambda run: seen.append(run.led) or TASK.check(run))
+        run = board_run()
+        run.lines = [OutputLine(0, "tag PIN:0 0"), OutputLine(0, "tag PIN:1 50"),
+                     *run.lines, OutputLine(5, "tag END 2")]
+        with patch.object(wrapper, "wrap", return_value=("program", "tag")) as wrap:
+            result = self.solve([REPLY], [run], task)
+
+        wrap.assert_called_once_with(CODE + "\n", True)
+        self.assertEqual(result.result, loop.PASSED)
+        self.assertEqual(seen, [[LedReading(0, 0), LedReading(50, 1)]])
+        self.assertEqual(self.read(result, "attempt_1/led.csv"), "ms,led\n0,0\n50,1\n")
+        self.assertNotIn("led", self.read_json(result, "attempt_1/result.json")["run"])
+
+    def test_missing_led_readings_are_not_counted_and_cannot_pass(self):
+        task = dataclasses.replace(TASK, watch_led=True)
+        result = self.solve([REPLY], [board_run()], task)  # correct output, but no readings
+        self.assertEqual((result.result, result.outcomes), (loop.HARNESS_ERROR, []))
+        self.assertIn("pin spy didn't finish", result.error)
 
     # --- The run log ---
 

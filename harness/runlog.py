@@ -7,6 +7,7 @@
             reply.txt     exactly what it replied
             code.py       the code taken from the reply, if the format was right
             output.txt    what the board printed and when, if the code ran
+            led.csv       the pin spy's LED readings, if the task uses the spy
             result.json   the outcome, the feedback, and details of the run
         attempt_2/ ...
 
