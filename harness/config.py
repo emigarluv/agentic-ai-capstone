@@ -9,9 +9,13 @@ PORT = os.environ.get("ESP32_PORT", "/dev/cu.usbserial-0001")
 
 LED_PIN = 2
 
-# Pins the model's code may use: the LED (2) and the OLED (21 and 22).
-# All other pins are blocked.
-ALLOWED_PINS = (2, 21, 22)
+# The screen's pins, SDA and SCL. They can only be used for I2C. At this speed, sending
+# a picture is quick enough that the pin spy doesn't miss readings.
+SCREEN_PINS = (21, 22)
+SCREEN_SPEED = 400000
+
+# Pins the model's code may use. All other pins are blocked.
+ALLOWED_PINS = (LED_PIN, *SCREEN_PINS)
 
 # Timers the model's code may use. Timer 3 is reserved for the pin spy.
 ALLOWED_TIMERS = (0, 1, 2)

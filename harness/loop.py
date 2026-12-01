@@ -18,6 +18,7 @@ from harness.runner import RunResult
 from harness.safety import SafetyResult
 from tasks.base import Task
 from tasks.led import draw, led_note
+from tasks.screen import screen_note
 
 # How one attempt can end.
 PASS = "pass"
@@ -38,8 +39,14 @@ FAILED = "failed"
 SYNTAX_ERRORS = {"SyntaxError", "IndentationError"}
 WRONG_API_ERRORS = {"AttributeError", "ImportError", "NameError", "TypeError"}
 
+# Version 1 gets the same facts about the board as the agent.
+AGENTS = (Path(__file__).resolve().parent.parent / "agent" / "AGENTS.md").read_text()
+BOARD_FACTS = next(part for part in AGENTS.split("\n\n") if part.startswith("Board:"))
+
 SYSTEM_PROMPT = f"""You write MicroPython code for an ESP32.
-Pin map: the built-in LED is on GPIO {config.LED_PIN}.
+
+{BOARD_FACTS}
+
 Reply with exactly one ```python code block and nothing else."""
 
 RETRY_PROMPT = "Fix the program. Reply with the whole program in exactly one ```python code block."
@@ -66,9 +73,10 @@ def run_safely(code: str, timeout: float,
     checked = safety.check_code(code)
     if not checked.safe:
         return checked, None
-    program, tag = wrapper.wrap(code, watch_led)
+    # Programs that use the screen always get the driver and the screen spy.
+    program, tag = wrapper.wrap(code, watch_led, checked.uses_screen)
     run = runner.run_code(program, timeout)
-    wrapper.unwrap(run, tag)
+    wrapper.unwrap(run, tag, watch_led, checked.uses_screen)
     return checked, run
 
 
@@ -85,14 +93,14 @@ def judge(task: Task, checked: SafetyResult, run: RunResult | None) -> tuple[str
         feedback = (f"TIMEOUT: the program was still running after {task.timeout:g} s.\n"
                     f"The task is: {task.prompt}\n"
                     f"Last output:\n{last_lines}")
-        note = led_note(run)
-        return TIMEOUT, f"{feedback}\n\n{note}" if note else feedback
+        notes = [note for note in (led_note(run), screen_note(run)) if note]
+        return TIMEOUT, "\n\n".join([feedback, *notes])
     if run.status == runner.ERROR:
         return _error_outcome(run.error), run.error
 
-    if run.led_problem:
-        # The model can't use the spy's timer, so missing readings aren't its fault.
-        return HARNESS_ERROR, run.led_problem
+    if problem := run.led_problem or run.screen_problem:
+        # The model can't control the spies, so missing readings aren't its fault.
+        return HARNESS_ERROR, problem
 
     verdict = task.check(run)
     return (PASS if verdict.passed else WRONG_BEHAVIOR), verdict.message

@@ -153,6 +153,29 @@ class SafetyTest(unittest.TestCase):
                                   start + "Timer()",
                                   "import time\ntime.ticks_ms = lambda: 0"])
 
+    def test_the_screen_can_only_be_used_with_its_driver(self):
+        start = "from machine import I2C, Pin\nimport ssd1306\n"
+        i2c = "i2c = I2C(0, sda=Pin(21), scl=Pin(22))\n"
+        self.assert_all(SAFE, [start + code for code in (
+            i2c + "s = ssd1306.SSD1306_I2C(128, 64, i2c)\ns.fill(0)\ns.text('x', 0, 0)\ns.show()",
+            "A = 21\nsda = Pin(A)\nscl = Pin(22)\nI2C(0, sda=sda, scl=scl, freq=400000)",
+            i2c + "print(i2c.scan())",
+        )])
+        self.assertTrue(check_code(start).uses_screen)
+        self.assertTrue(check_code("from ssd1306 import SSD1306_I2C as S").uses_screen)
+        self.assertFalse(check_code("print('ssd1306')").uses_screen)
+        self.assert_all(BLOCKED, [start + code for code in (
+            "I2C(0)", "I2C(0, sda=Pin(21))", "I2C(0, sda=21, scl=22)",
+            "I2C(0, sda=Pin(2), scl=Pin(22))", "I2C(0, sda=Pin(21), scl=Pin(21))",
+            "sda = Pin(21)\nsda = Pin(2)\nI2C(0, sda=sda, scl=Pin(22))",
+            "I2C(0, sda=Pin(21), scl=Pin(22), freq=1000)",
+            i2c + "i2c.writeto(60, b'x')", i2c + "i2c.writevto(60, [b'x'])",
+            i2c + "i2c.writeto_mem(60, 0, b'x')",
+            "Pin(21, Pin.OUT)", "Pin(22, mode=Pin.OUT)", "P = I2C", "S = ssd1306.SSD1306_I2C",
+            "class S(ssd1306.SSD1306_I2C):\n    pass", "ssd1306.SSD1306_I2C.show = None",
+            "ssd1306.SSD1306_SPI", "s.write_cmd(174)", "s._shown = []", "import framebuf",
+        )])
+
     def test_allows_only_wifi_station_mode(self):
         start = "import network\n"
         self.assert_all(SAFE, [start + "network.WLAN()"])

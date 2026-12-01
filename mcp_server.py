@@ -33,9 +33,10 @@ def run_on_board(request_id: str, code: str, seconds: float) -> dict[str, Any]:
 
     Returns the outcome, which is finished, error, timeout, syntax, blocked, or
     invalid. Finished means the code ran, not that it's correct. The message has the
-    printed output, any error, and what the LED did if the task uses the LED. If the
-    code was blocked or invalid, the message says why. The result also shows how many
-    tool requests, board runs, and submissions are left.
+    printed output, any error, what the LED did if the task uses the LED, and what
+    text the screen showed if the code uses the screen. If the code was blocked or
+    invalid, the message says why. The result also shows how many tool requests,
+    board runs, and submissions are left.
     """
     return tools.run_on_board(request_id, code, seconds)
 
@@ -57,7 +58,7 @@ def submit(request_id: str, code: str) -> dict[str, Any]:
 
 @server.tool()
 def search_docs(request_id: str, query: str) -> dict[str, Any]:
-    """Search the official MicroPython documents for the ESP32.
+    """Search the official MicroPython documents for the ESP32 and for drawing.
 
     Inputs:
     query: a few words about what you need, such as a module or function name
@@ -77,6 +78,7 @@ def load_skill(request_id: str, name: str) -> dict[str, Any]:
     name: the guide to load, which must be one of these:
     - gpio-timing: how to control a pin and time what it does
     - memory-safe-loops: how to write loops that end and don't use too much memory
+    - oled-display: how to show text and shapes on the screen
 
     Use this before you write code for that type of work, or if your code keeps
     failing. It uses a tool request, but not a board run or submission.

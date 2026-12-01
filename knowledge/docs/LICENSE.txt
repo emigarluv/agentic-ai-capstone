@@ -1,7 +1,8 @@
-esp32_quickref.rst is an exact copy of docs/esp32/quickref.rst from MicroPython v1.29.0:
-https://github.com/micropython/micropython/blob/v1.29.0/docs/esp32/quickref.rst
+These files are exact copies from MicroPython v1.29.0:
+esp32_quickref.rst: https://github.com/micropython/micropython/blob/v1.29.0/docs/esp32/quickref.rst
+framebuf.rst: https://github.com/micropython/micropython/blob/v1.29.0/docs/library/framebuf.rst
 
-Its license is below. The MicroPython documentation is also
+Their license is below. The MicroPython documentation is also
 Copyright (c) 2014-2026, MicroPython authors and contributors.
 
 The MIT License (MIT)

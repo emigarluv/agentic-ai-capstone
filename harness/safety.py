@@ -22,7 +22,8 @@ SYNTAX = "syntax"    # the code can't be read as Python, so it can't be checked
 BLOCKED = "blocked"  # the code uses something that isn't allowed
 
 # What the code may use. None means anything in that module is allowed.
-# I2C and the OLED driver will be added with the OLED.
+# The screen can only be used with its driver. Direct I2C commands could get around the
+# screen spy, so they're blocked.
 # PWM is left out because the pin spy may not read PWM signals correctly.
 RULES = {
     "binascii": None,
@@ -31,13 +32,16 @@ RULES = {
     "math": None,
     "random": None,
     "time": None,
-    "machine": {"Pin", "Timer", "unique_id"},
+    "machine": {"I2C", "Pin", "Timer", "unique_id"},
+    "machine.I2C": set(),
     "machine.Pin": {"IN", "OUT", "OPEN_DRAIN", "PULL_UP", "PULL_DOWN",
                     "IRQ_RISING", "IRQ_FALLING"},
     "machine.Timer": {"ONE_SHOT", "PERIODIC"},
     "micropython": {"const"},
     "network": {"WLAN", "STA_IF"},
     "network.WLAN": {"IF_STA"},
+    "ssd1306": {"SSD1306_I2C"},
+    "ssd1306.SSD1306_I2C": set(),
 }
 MODULES = sorted(name for name in RULES if "." not in name)
 CLASSES = {name for name in RULES if "." in name}
@@ -54,6 +58,10 @@ BLOCKED_NAMES = {
 BLOCKED_ATTRIBUTES = {
     "connect",  # joins a Wi-Fi network
     "board",    # Pin.board can reach any pin by name
+    # Direct I2C commands, and the parts of the driver that send them
+    "writeto", "writevto", "writeto_mem", "readfrom", "readfrom_into", "readfrom_mem",
+    "readfrom_mem_into", "write_cmd", "write_data", "write_list", "init_display",
+    "_drawn", "_shown", "_on",  # the screen spy's notes
 }
 
 
@@ -61,6 +69,7 @@ BLOCKED_ATTRIBUTES = {
 class SafetyResult:
     status: str
     message: str = ""  # feedback for the model
+    uses_screen: bool = False  # the code needs the screen driver and screen spy
 
     @property
     def safe(self) -> bool:
@@ -73,7 +82,8 @@ def check_code(code: str) -> SafetyResult:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             tree = ast.parse(code)
-        problems = _Checker(tree).find_problems()
+        checker = _Checker(tree)
+        problems = checker.find_problems()
     except SyntaxError as e:
         return SafetyResult(SYNTAX, f"SYNTAX line {e.lineno or 1}: {e.msg}")
     except (ValueError, RecursionError, MemoryError):
@@ -82,7 +92,9 @@ def check_code(code: str) -> SafetyResult:
     if problems:
         return SafetyResult(BLOCKED, "\n".join(
             f"BLOCKED line {line}: {text}" for line, text in sorted(problems)))
-    return SafetyResult(SAFE)
+    return SafetyResult(SAFE, uses_screen=any(
+        meaning.split(".")[0] == "ssd1306"
+        for meanings in checker.imports.values() for meaning in meanings))
 
 
 def _real_module(name: str) -> str:
@@ -109,7 +121,7 @@ class _Checker:
                 self._check_import(node)
             elif isinstance(node, ast.ImportFrom):
                 self._check_import_from(node)
-        self.numbers = self._find_fixed_numbers()
+        self.fixed = self._find_fixed_values()
 
         for node in self.nodes:
             if isinstance(node, ast.Name):
@@ -165,8 +177,8 @@ class _Checker:
     def _check_member(self, node, owner: str, member: str):
         allowed = RULES.get(owner)
         if allowed is not None and member not in allowed:
-            self._block(node, f"{owner}.{member} is not allowed. "
-                              f"Allowed from {owner}: {', '.join(sorted(allowed))}.")
+            choices = f" Allowed from {owner}: {', '.join(sorted(allowed))}." if allowed else ""
+            self._block(node, f"{owner}.{member} is not allowed.{choices}")
 
     def _check_name(self, node: ast.Name):
         if node.id in BLOCKED_NAMES or (node.id.startswith("__") and node.id != "__name__"):
@@ -200,7 +212,7 @@ class _Checker:
                 self._block(node, f"use {meaning} directly. "
                                   "Don't copy it, pass it to a function, or subclass it.")
 
-    # --- Calls: pin, timer, and Wi-Fi rules ---
+    # --- Calls: pin, timer, screen, and Wi-Fi rules ---
 
     def _check_call(self, node: ast.Call):
         for keyword in node.keywords:
@@ -213,6 +225,12 @@ class _Checker:
         meanings = self._meanings(node.func)
         if "machine.Pin" in meanings:
             self._check_number(node, "Pin", "LED", config.ALLOWED_PINS)
+            number = self._pin_number(node)
+            if number in config.SCREEN_PINS and (len(node.args) > 1 or node.keywords):
+                self._block(node, f"Pin {number} is for the screen. Use only its number, "
+                                  f"such as Pin({number}).")
+        if "machine.I2C" in meanings:
+            self._check_i2c(node)
         if "machine.Timer" in meanings:
             self._check_number(node, "Timer", "TIMER_ID", config.ALLOWED_TIMERS)
         if "network.WLAN" in meanings:
@@ -228,6 +246,17 @@ class _Checker:
                               f"or a name set only once, such as {example} = {allowed[0]}.")
         else:
             self._block(node, f"{name} {number} is not allowed. Use one of: {choices}.")
+
+    def _check_i2c(self, node: ast.Call):
+        # Without these, I2C could use its default pins, which aren't allowed.
+        options = {keyword.arg: keyword.value for keyword in node.keywords}
+        pins = {self._pin_number(options.get(name)) for name in ("sda", "scl")}
+        if pins != set(config.SCREEN_PINS):
+            first, second = config.SCREEN_PINS
+            self._block(node, "I2C(...) needs sda= and scl=, and they must use "
+                              f"Pin({first}) and Pin({second}).")
+        if "freq" in options and self._fixed_number(options["freq"]) != config.SCREEN_SPEED:
+            self._block(node, f"I2C's freq must be {config.SCREEN_SPEED}, or you can leave it out.")
 
     def _check_wifi(self, node: ast.Call):
         if not node.args and not node.keywords:
@@ -248,29 +277,37 @@ class _Checker:
             return self._literal_number(node.args[0])
         return None
 
-    def _fixed_number(self, node: ast.AST) -> int | None:
-        if isinstance(node, ast.Name):
-            return self.numbers.get(node.id)
-        return self._literal_number(node)
+    def _fixed_number(self, node: ast.AST | None) -> int | None:
+        return self._literal_number(self._fixed_value(node))
 
-    def _find_fixed_numbers(self) -> dict[str, int]:
-        """Find names that are set exactly once in the whole program, to a number.
+    def _pin_number(self, node: ast.AST | None) -> int | None:
+        """The number in Pin(21), or in a name set only once, such as sda = Pin(21)."""
+        node = self._fixed_value(node)
+        if (isinstance(node, ast.Call) and node.args
+                and self._meanings(node.func) == {"machine.Pin"}):
+            return self._fixed_number(node.args[0])
+        return None
+
+    def _fixed_value(self, node: ast.AST | None) -> ast.AST | None:
+        return self.fixed.get(node.id) if isinstance(node, ast.Name) else node
+
+    def _find_fixed_values(self) -> dict[str, ast.AST]:
+        """Find names that are set exactly once in the whole program, and their values.
 
         If a name is set twice, the filter can't be sure which value Pin() gets.
         """
         times_set: dict[str, int] = {}
-        values: dict[str, int] = {}
+        values: dict[str, ast.AST] = {}
 
         for node in self.nodes:
             for name in _names_set_by(node):
                 times_set[name] = times_set.get(name, 0) + 1
             if isinstance(node, (ast.Assign, ast.AnnAssign)):
                 targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-                number = self._literal_number(node.value)
                 for target in targets:
-                    if isinstance(target, ast.Name) and number is not None:
-                        values[target.id] = number
-        return {name: n for name, n in values.items() if times_set[name] == 1}
+                    if isinstance(target, ast.Name) and node.value is not None:
+                        values[target.id] = node.value
+        return {name: value for name, value in values.items() if times_set[name] == 1}
 
 
 def _names_set_by(node: ast.AST) -> list[str]:

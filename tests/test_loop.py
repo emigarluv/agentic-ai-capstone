@@ -184,7 +184,7 @@ class LoopTest(unittest.TestCase):
         with patch.object(wrapper, "wrap", return_value=("program", "tag")) as wrap:
             result = self.solve([REPLY], [run], task)
 
-        wrap.assert_called_once_with(CODE + "\n", True)
+        wrap.assert_called_once_with(CODE + "\n", True, False)
         self.assertEqual(result.result, loop.PASSED)
         self.assertEqual(seen, [[LedReading(0, 0), LedReading(50, 1)]])
         self.assertEqual(self.read(result, "attempt_1/led.csv"), "ms,led\n0,0\n50,1\n")
@@ -242,7 +242,11 @@ class LoopTest(unittest.TestCase):
     def test_only_the_loop_gives_code_to_the_runner(self):
         files = [PROJECT / "run_task.py", PROJECT / "mcp_server.py", *PROJECT.glob("harness/*.py"), *PROJECT.glob("tasks/*.py")]
         users = {f.name: f.read_text().count("run_code(") for f in files if f.name != "runner.py"}
-        self.assertEqual({name: n for name, n in users.items() if n}, {"loop.py": 1})
+        self.assertEqual({name: n for name, n in users.items() if n}, {"loop.py": 1, "status.py": 1})
+        # The status display only sends our own program, never the model's code.
+        status = (PROJECT / "board" / "status_display.py").read_text()
+        self.assertEqual(status.count("exec("), 1)
+        self.assertIn('exec(compile(driver, "ssd1306.py", "exec"), names)', status)
 
 
 if __name__ == "__main__":

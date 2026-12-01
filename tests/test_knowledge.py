@@ -66,13 +66,14 @@ class KnowledgeTest(RunTest):
             self.assertLessEqual(len(passage), knowledge.MAX_LENGTH)
 
     def test_skills_only_load_from_the_list_and_have_no_answers(self):
-        self.assertEqual(knowledge.skill_names(), ["gpio-timing", "memory-safe-loops"])
+        self.assertEqual(knowledge.skill_names(), ["gpio-timing", "memory-safe-loops", "oled-display"])
         listed = inspect.getdoc(mcp_server.load_skill)
         for name in knowledge.skill_names():
             guide = knowledge.load_skill(name)
             self.assertTrue(guide.startswith("# "))
             self.assertIn(f"- {name}: ", listed)
-            for word in ("hello", "blink", "hz", "sos", "morse", "prime"):
+            for word in ("hello", "blink", "hz", "sos", "morse", "prime", "sha",
+                         "agentic", "countdown", "scroll", "progress"):
                 self.assertNotIn(word, guide.lower())
         for name in ("", "other", "../skills/gpio-timing", "/etc/passwd"):
             self.assertIsNone(knowledge.load_skill(name))

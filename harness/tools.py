@@ -18,6 +18,7 @@ from harness.runlog import led_csv, output_text
 from harness.runner import RunResult
 from tasks import TASKS
 from tasks.led import led_note
+from tasks.screen import screen_note
 
 # How a tool request can end. submit can also return any result from loop.py.
 FINISHED = "finished"  # the tool worked. For run_on_board, the code wasn't graded
@@ -157,6 +158,5 @@ def _describe(run: RunResult, seconds: float) -> str:
     if run.status == runner.TIMEOUT:
         parts.append(f"TIMEOUT: the program was still running after {seconds:g} s.")
     parts.append("Output:\n" + ("\n".join(line.text for line in run.lines) or "(none)"))
-    if note := led_note(run):
-        parts.append(f"\n{note}")
+    parts += [f"\n{note}" for note in (led_note(run), screen_note(run)) if note]
     return "\n".join(parts)
