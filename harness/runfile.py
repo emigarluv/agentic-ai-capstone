@@ -27,6 +27,16 @@ Stuck recovery helps when the model keeps repeating itself. It never gives hints
             Model leaves it out of the next prompt.
     Rule 3: if two replies in a row use rule 1 or 2, the next one uses a higher
             temperature. Then the normal temperature is used again.
+    Rule 4: if the model sends an exact copy of a failed program, Coder Model asks it to
+            repair the program. The short prompt has the task, the program, its real
+            result, and any help the model looked up. The model says what caused the
+            result, then writes the fixed program. It goes to the same tool. The prompts
+            stay like this until a program runs without a problem. Normal prompts also
+            leave out the copies.
+            If the model sends an exact copy of an invalid reply, it may be having trouble
+            putting code in JSON. Coder Model sends it the task and asks for a program in
+            normal Python. Coder Model sends that program to submit if the copied reply
+            asked for it. Otherwise, it tests the program with run_on_board.
 
 Each request saves the rule it used and its temperature. The limits stay the same.
 
@@ -63,6 +73,8 @@ FINISHED = "finished"  # its result is saved
 REFUSED = "refused"    # it isn't one of this run's saved requests
 CHANGED = "changed"    # it's saved, but with a different tool or inputs
 RUN_OVER = "run_over"  # the run ended before the server started it
+
+MAX_HELP = 2  # how many passages or guides a repair prompt can include
 
 
 class RunError(Exception):
@@ -255,12 +267,40 @@ class Run:
             data["prompts"] += 1
         return number
 
+    def find_repair(self) -> dict | None:
+        """Rule 4: return the failed program to repair, or None to continue normally.
+
+        The result is the one from when the program really ran, not from a copy.
+        """
+        data = self.read()
+        requests = data["requests"]
+        if not data.get("recovery") or not requests:
+            return None
+        last = requests[-1]
+        if (last["status"] != FINISHED or "code" not in last["arguments"]
+                or last["result"]["outcome"] in ("pass", "finished")
+                or not (last["rule"] == 1 or last.get("repair"))):
+            return None
+        first = requests[last["repeat_of"] - 1] if last["repeat_of"] else last
+        found = [r["result"]["message"] for r in requests if r["status"] == FINISHED
+                 and "code" not in r["arguments"] and r["result"]["outcome"] == "finished"]
+        return {"task": data["prompt"], "tool": last["tool"], "arguments": last["arguments"],
+                "outcome": first["result"]["outcome"], "message": first["result"]["message"],
+                "help": list(dict.fromkeys(found))[-MAX_HELP:]}
+
+    def copied_programs(self) -> set[str]:
+        """Rule 4: return the IDs of requests that only copied a failed program."""
+        data = self.read()
+        return {r["id"] for r in data["requests"] if data.get("recovery")
+                and r["status"] == FINISHED and r["rule"] == 1 and "code" in r["arguments"]}
+
     def save_valid_reply(self, number: int, reply: str, details: dict,
-                         tool: str, arguments: dict) -> str:
+                         tool: str, arguments: dict, repair: bool = False) -> str:
         """Save a valid request so the server can run it. Return its new ID."""
         request_id = f"call_{uuid4().hex}"
         self._save_reply(number, reply, {"valid": True, **details}, {
-            "id": request_id, "status": SAVED, "tool": tool, "arguments": arguments})
+            "id": request_id, "status": SAVED, "tool": tool, "arguments": arguments,
+            "repair": repair})
         return request_id
 
     def save_invalid_reply(self, number: int, reply: str, details: dict,

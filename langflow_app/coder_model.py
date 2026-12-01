@@ -8,11 +8,13 @@ It never runs a tool and can't use the board. The MCP server does that.
 
 It works on the active run, which start_run.py creates. The run file has the task,
 model settings, and limits. Coder Model saves every prompt and reply there. When the
-run ends, it stops asking 7B. If 7B gets stuck, Coder Model uses rules 2 and 3 in
-harness/runfile.py.
+run ends, it stops asking 7B. If 7B gets stuck, Coder Model uses rules 2, 3, and 4 in
+harness/runfile.py. For rule 4, 7B writes normal Python, and Coder Model puts the
+code in a request without changing it.
 
 Langflow saves its own copy of this file. After changing it, update the component in
-Langflow too. If harness/runfile.py, runlog.py, or config.py changes, restart Langflow.
+Langflow too. If harness/runfile.py, runlog.py, config.py, or format_check.py changes,
+restart Langflow.
 """
 
 import importlib
@@ -40,9 +42,18 @@ HOW_TO_ASK = (
     "To use a tool, reply with exactly one request in this JSON format and nothing else:\n"
     '{"name": "tool_name", "arguments": {"input_name": "value"}}'
 )
+# Rule 4 uses these for every task. They only tell 7B how to reply.
+REPAIR_ROLE = "You fix MicroPython programs for an ESP32."
+HOW_TO_REPAIR = (
+    "First, say in one sentence what caused this result. Then change the program to fix it. "
+    "Put the whole fixed program in exactly one ```python code block."
+)
+WRITE_ROLE = "You write MicroPython programs for an ESP32."
+HOW_TO_WRITE = "Put the whole program in exactly one ```python code block."
 ONLY_ONE = "Send exactly one request."
 REQUEST_ID = "request_id"  # added to every request, but 7B never sees it
 TIMEOUT = 120  # seconds to wait for one reply, the same as Version 1
+MAX_SECONDS = 15  # the longest time run_on_board allows
 
 
 class RequestError(Exception):
@@ -89,6 +100,15 @@ def read_request(reply: str, tools: list[dict]) -> tuple[str, dict]:
     except UnicodeEncodeError as e:  # half of a character, which can't be sent or saved
         raise RequestError("The JSON has a character that can't be used.") from e
     return name, arguments
+
+
+def read_repair(reply: str, repair: dict) -> tuple[str, dict]:
+    """Rule 4: put 7B's fixed program in a request to the same tool."""
+    # load_runfile() makes this available. LFX thinks a normal import needs a package.
+    code = importlib.import_module("harness.format_check").extract_code(reply)
+    if code is None:
+        raise RequestError("It must have exactly one python code block.")
+    return repair["tool"], {**repair["arguments"], "code": code}
 
 
 def is_submission(reply: str) -> bool:
@@ -223,6 +243,24 @@ def write_conversation(messages: list, tools: list[dict]) -> list[dict]:
     return chat
 
 
+def write_system(messages: list, role: str) -> dict:
+    """Rule 4: a role and the board facts from AGENTS.md, without the tools."""
+    system = "\n\n".join(str(m.text) for m in messages if isinstance(m, SystemMessage))
+    board = re.search(r"Board:\n.*?(?=\n\n|\Z)", system, re.DOTALL)
+    return {"role": "system", "content": "\n\n".join(
+        [role] + ([board[0].strip()] if board else []))}
+
+
+def write_repair(messages: list, repair: dict) -> list[dict]:
+    """Rule 4: write a short prompt that asks 7B to fix its program."""
+    parts = [f"Task: {repair['task']}",
+             f"This program failed:\n```python\n{repair['arguments']['code'].strip()}\n```",
+             f"Result: {repair['outcome']}\n{repair['message']}"]
+    parts += [f"Help you looked up:\n{text}" for text in repair["help"]]
+    return [write_system(messages, REPAIR_ROLE),
+            {"role": "user", "content": "\n\n".join([*parts, HOW_TO_REPAIR])}]
+
+
 # --- The model the Agent uses ---
 
 def load_runfile(project_folder: str):
@@ -296,7 +334,15 @@ class CoderChat(BaseChatModel):
         if len(tools) != len(settings["tools"]):
             raise SetupError("MCP Tools is missing some of this run's tools. Click its "
                              "refresh button.")
-        chat = write_conversation(messages, tools)
+        if repair := run.find_repair():
+            how_to_reply = HOW_TO_REPAIR
+            chat = write_repair(messages, repair)
+        else:
+            how_to_reply = HOW_TO_ASK
+            copies = run.copied_programs()
+            chat = write_conversation([m for m in messages if not (
+                (isinstance(m, AIMessage) and any(call["id"] in copies for call in m.tool_calls))
+                or (isinstance(m, ToolMessage) and m.tool_call_id in copies))], tools)
 
         with OpenAI(base_url=self.server_url, api_key="not-needed",
                     timeout=TIMEOUT, max_retries=0) as client:
@@ -311,23 +357,37 @@ class CoderChat(BaseChatModel):
                         raise RequestError("Your reply was too long, so it was cut off.")
                     if not reply.strip():
                         raise RequestError("Your reply was empty.")
-                    name, arguments = read_request(reply, tools)
+                    if repair:
+                        name, arguments = read_repair(reply, repair)
+                    else:
+                        name, arguments = read_request(reply, tools)
                 except RequestError as e:
-                    problem, rule = str(e), None
+                    problem, rule, stuck_in_json = str(e), None, False
                     if settings.get("recovery"):
                         repeated = run.repeats_invalid_reply(reply)
+                        stuck_in_json = repeated and not repair
                         rule = 2 if cut_off or repeated else None
                         if repeated:
                             problem += " You already sent this exact reply."
                     run.save_invalid_reply(number, reply, details, problem,
                                            is_submission(reply), rule)
+                    if stuck_in_json:  # rule 4: ask for normal Python
+                        repair = ({"tool": "submit", "arguments": {}} if is_submission(reply)
+                                  else {"tool": "run_on_board", "arguments": {
+                                      "seconds": min(settings["timeout"], MAX_SECONDS)}})
+                        how_to_reply = HOW_TO_WRITE
+                        chat = [write_system(messages, WRITE_ROLE),
+                                {"role": "user",
+                                 "content": f"Task: {settings['prompt']}\n\n{HOW_TO_WRITE}"}]
+                        continue
                     if not rule:  # rule 2 leaves the reply out, so 7B is less likely to copy it
                         chat.append({"role": "assistant", "content": reply})
                     chat.append({"role": "user",
-                                 "content": f"Your reply wasn't used. {problem}\n\n{HOW_TO_ASK}"})
+                                 "content": f"Your reply wasn't used. {problem}\n\n{how_to_reply}"})
                 else:
                     # Save the request first. The server refuses any request that isn't saved.
-                    request_id = run.save_valid_reply(number, reply, details, name, arguments)
+                    request_id = run.save_valid_reply(number, reply, details, name, arguments,
+                                                      repair=bool(repair))
                     return _result(AIMessage(content="", tool_calls=[{
                         "name": name, "id": request_id,
                         "args": {REQUEST_ID: request_id, **arguments}}]))

@@ -25,7 +25,7 @@ from harness import config, runfile
 from langflow_app import coder_model
 from langflow_app.coder_model import (CoderModel, RequestError, ServerError, SetupError,
                                       describe_tool, is_submission, read_request,
-                                      write_conversation)
+                                      write_conversation, write_repair)
 from tests.run_helpers import TASK, RunTest
 
 FILE = Path(coder_model.__file__)
@@ -362,17 +362,16 @@ class RecoveryTest(ServerTest):
     """Stuck recovery, rules 2 and 3."""
 
     def test_leaves_out_stuck_replies_and_changes_the_temperature(self):
-        self.ask("same", "same", ("long", "length"), RUN)
+        self.ask("bad", ("long", "length"), ("longer", "length"), RUN)
         sent = self.server.requests
         self.assertEqual([r["temperature"] for r in sent], [0.2, 0.2, 0.2, 0.7])
         # Only the first reply stays in the prompt. 7B still learns what was wrong.
         last = sent[3]["messages"]
-        self.assertEqual([m["content"] for m in last if m["role"] == "assistant"], ["same"])
-        self.assertIn("You already sent this exact reply.", last[-2]["content"])
+        self.assertEqual([m["content"] for m in last if m["role"] == "assistant"], ["bad"])
         self.assertIn("too long", last[-1]["content"])
         saved = self.run_file.read()["requests"]
         self.assertEqual([r.get("rule") for r in saved], [None, 2, 2, None])
-        self.assertEqual(self.read(2, "reply.txt"), "same")
+        self.assertEqual(self.read(2, "reply.txt"), "long")
 
     def test_recovery_can_be_turned_off(self):
         self.start(recovery=False)
@@ -382,6 +381,76 @@ class RecoveryTest(ServerTest):
         self.assertEqual([m["content"] for m in sent[3]["messages"] if m["role"] == "assistant"],
                          ["same", "same", "long"])
         self.assertNotIn("already sent", json.dumps(sent))
+
+
+class RepairTest(ServerTest):
+    """Stuck recovery, rule 4."""
+
+    def fail_twice(self, **start):
+        """Send a program that fails, then an exact copy. Return the Agent's messages."""
+        self.start(**start)
+        history = self.finish(self.ask(RUN), "error", board_runs=1)
+        return history + self.finish(self.ask(RUN, history=history), "error", repeat_of=1)
+
+    def test_a_copied_program_gets_a_short_repair_prompt(self):
+        history = self.fail_twice()
+        # The new code isn't changed, and it goes to the same tool with the same limit.
+        answer = self.ask("It stopped early.\n```python\nprint('new')\n```", history=history)
+        [call] = answer.tool_calls
+        self.assertEqual((call["name"], call["args"]),
+                         ("run_on_board", {"request_id": call["id"], **RUN_INPUTS,
+                                           "code": "print('new')\n"}))
+        system, user = self.server.requests[-1]["messages"]
+        self.assertTrue(system["content"].startswith("You fix MicroPython programs"))
+        for text in (f"Task: {TASK.prompt}", RUN_INPUTS["code"], "Result: error\nmessage"):
+            self.assertEqual(user["content"].count(text), 1)
+        self.assertNotIn("repeat", user["content"])
+        self.assertEqual([r["repair"] for r in self.run_file.read()["requests"]],
+                         [False, False, True])
+
+        # It keeps repairing until a program runs. Then the copies are left out.
+        history += self.finish(answer, "timeout", board_runs=1)
+        answer = self.ask("no code", "```python\nprint('newer')\n```", history=history)
+        self.assertIn("Result: timeout", self.server.requests[-1]["messages"][1]["content"])
+        self.assertIn("exactly one python code block",
+                      self.server.requests[-1]["messages"][-1]["content"])
+        history += self.finish(answer, "finished", board_runs=1)
+        self.ask(RUN, history=history)
+        normal = [m["content"] for m in self.server.requests[-1]["messages"]]
+        self.assertIn("Tools:", normal[0])
+        self.assertEqual(sum(RUN_INPUTS["code"] in text for text in normal[1:]), 1)
+
+    def test_a_copied_invalid_reply_gets_a_prompt_for_normal_python(self):
+        for tool, inputs in (("run_on_board", {"seconds": 10}), ("submit", {})):
+            self.start()
+            bad = '{"name": "%s", "arguments": {"code": """print(1)"""}}' % tool
+            answer = self.ask(bad, bad, "no code", "```python\nprint('new')\n```")
+            [call] = answer.tool_calls
+            self.assertEqual((call["name"], call["args"]),
+                             (tool, {"request_id": call["id"], **inputs,
+                                     "code": "print('new')\n"}))
+            sent = [r["messages"] for r in self.server.requests[-4:]]
+            self.assertIn("Tools:", sent[1][0]["content"])
+            self.assertEqual((len(sent[2]), "Tools:" in sent[2][0]["content"]), (2, False))
+            self.assertIn(f"Task: {TASK.prompt}", sent[2][1]["content"])
+            self.assertNotIn(bad, json.dumps(sent[2:]))
+            self.assertIn("exactly one python code block", sent[3][-1]["content"])
+            self.assertEqual(self.used()[0], 4)  # every reply still counts
+
+    def test_the_repair_prompt_has_the_board_facts_and_help(self):
+        prompt = write_repair([SystemMessage("Intro.\n\nBoard:\n- A fact.\n\nTools:\n- x")],
+                              {"task": "t", "tool": "submit", "arguments": {"code": "c"},
+                               "outcome": "error", "message": "m", "help": ["a guide"]})
+        self.assertEqual(prompt[0]["content"],
+                         "You fix MicroPython programs for an ESP32.\n\nBoard:\n- A fact.")
+        self.assertIn("Help you looked up:\na guide", prompt[1]["content"])
+
+    def test_it_only_starts_after_a_copy_when_recovery_is_on(self):
+        history = self.finish(self.ask(RUN), "error", board_runs=1)
+        self.ask(RUN, history=history)
+        self.assertIn("Tools:", self.server.requests[-1]["messages"][0]["content"])
+        self.ask(RUN, history=self.fail_twice(recovery=False))
+        self.assertIn("Tools:", self.server.requests[-1]["messages"][0]["content"])
 
 
 class StopTest(ServerTest):
@@ -518,8 +587,9 @@ class LangflowTest(ServerTest):
         return asyncio.run(run())
 
     def test_the_agent_uses_the_real_server_until_the_run_ends(self):
-        blocked = request("submit", code="import os")
-        messages = self.run_agent("oops", request(code="import os", seconds=5), *[blocked] * 9)
+        # Each program is different, so rule 4 isn't used.
+        blocked = [request("submit", code=f"import os  # {n}") for n in range(9)]
+        messages = self.run_agent("oops", request(code="import os", seconds=5), *blocked)
         self.assertEqual(messages[-1].content,
                          "Run over: failed. It reached the limit of 5 submissions.")
         results = [json.loads(m.content) for m in messages if isinstance(m, ToolMessage)]
@@ -549,8 +619,8 @@ class LangflowTest(ServerTest):
             self.assertEqual(found, tools)
 
     def test_our_limit_ends_the_run_before_langflows_limits(self):
-        test_run = request(code="import os", seconds=5)
-        messages = self.run_agent(*[test_run] * 20)
+        messages = self.run_agent(*[request(code=f"import os  # {n}", seconds=5)
+                                    for n in range(20)])
         self.assertEqual(messages[-1].content,
                          "Run over: failed. It reached the limit of 15 tool requests.")
         self.assertEqual(sum(isinstance(m, ToolMessage) for m in messages), 15)
