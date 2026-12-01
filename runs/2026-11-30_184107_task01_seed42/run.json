@@ -1,0 +1,23 @@
+{
+  "started": "2026-11-30T18:41:07",
+  "task": 1,
+  "name": "hello",
+  "prompt": "Print \"hello\" 5 times, 1 second apart.",
+  "timeout": 10,
+  "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+  "seed": 42,
+  "temperature": 0.2,
+  "max_tokens": 1024,
+  "max_attempts": 5,
+  "arm": "not_wired",
+  "result": "failed",
+  "outcomes": [
+    "timeout",
+    "timeout",
+    "timeout",
+    "timeout",
+    "timeout"
+  ],
+  "attempts": 5,
+  "error": ""
+}

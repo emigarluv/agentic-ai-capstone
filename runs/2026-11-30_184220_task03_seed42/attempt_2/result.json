@@ -1,0 +1,17 @@
+{
+  "outcome": "wrong_behavior",
+  "feedback": "FAIL: expected SOS in Morse code, saw short, short, short, short, short, short, short, short",
+  "reply": {
+    "finish_reason": "stop",
+    "prompt_tokens": 328,
+    "completion_tokens": 179
+  },
+  "run": {
+    "status": "ok",
+    "lines": [],
+    "error": "",
+    "duration": 4.728654916980304,
+    "recovery": "soft_reset",
+    "led_problem": ""
+  }
+}
