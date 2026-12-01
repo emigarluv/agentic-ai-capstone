@@ -29,10 +29,11 @@ class StartRunTest(RunTest):
         data = self.start().read()
         self.assertEqual(
             {key: data[key] for key in ("kind", "task", "prompt", "timeout", "model", "seed",
-                                        "temperature", "max_tokens", "limits", "result")},
+                                        "temperature", "max_tokens", "context_size", "limits",
+                                        "result")},
             {"kind": "agent", "task": 1, "prompt": PROMPT, "timeout": 10,
              "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf", "seed": 42,
-             "temperature": 0.2, "max_tokens": 1024,
+             "temperature": 0.2, "max_tokens": 1024, "context_size": config.CONTEXT_SIZE,
              "limits": {"tool_requests": 15, "board_runs": 10, "submissions": 5},
              "result": "running"})
         self.assertEqual(runfile.active_run().folder, self.run_file.folder)

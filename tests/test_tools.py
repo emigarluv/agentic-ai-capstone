@@ -123,6 +123,14 @@ class SubmitTest(ToolsTest):
         self.assertEqual(self.ended(), ("passed", "pass"))
 
 
+    def test_timeout_feedback_repeats_the_task(self):
+        self.board.side_effect = [board_run(runner.TIMEOUT, texts=["hi"])]
+        result = self.submit()
+        self.assertEqual((result["outcome"], result["message"]), (
+            loop.TIMEOUT, "TIMEOUT: the program was still running after 10 s.\n"
+                          f"The task is: {TASKS[1].prompt}\nLast output:\nhi"))
+
+
 class LimitTest(ToolsTest):
     def test_no_tool_can_skip_the_safety_filter(self):
         result = self.run_on_board(BLOCKED_CODE)

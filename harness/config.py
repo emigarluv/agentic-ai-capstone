@@ -36,6 +36,9 @@ BOOT_WAIT = 2         # wait for MicroPython to start after a hard reset
 MODEL_FILE = "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
 PRACTICE_MODEL = "prepared-replies"
 MODEL_URL = os.environ.get("MODEL_URL", "http://localhost:8080/v1")
+# The most text the model can use at once, in tokens. Start llama-server with this
+# size (-c). Version 1 and the agent both check it, so their results can be compared.
+CONTEXT_SIZE = 32768
 MODEL_TIMEOUT = 120  # seconds to wait for one reply
 TEMPERATURE = 0.2
 MAX_TOKENS = 1024    # longest reply allowed, so a rambling model can't run forever

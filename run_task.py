@@ -28,6 +28,11 @@ def main() -> int:
         print(f"HARNESS PROBLEM: {e}")
         return 2
 
+    if model.context_size != config.CONTEXT_SIZE:
+        print(f"HARNESS PROBLEM: the context size is {model.context_size}, but it must be "
+              f"{config.CONTEXT_SIZE}. Start llama-server with -c {config.CONTEXT_SIZE}.")
+        return 2
+
     print(f"Task {task.id}: {task.prompt}")
     print(f"Model: {model.name}  Seed: {model.seed}")
     result = solve(task, model)

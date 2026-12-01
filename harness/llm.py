@@ -30,19 +30,21 @@ class Model:
         )
         # Ask which model is loaded, so the run log records what was really used.
         # This also confirms that the server is on before a run starts.
-        self._model_id = self._loaded_model()
+        self._model_id, self.context_size = self._loaded_model()
         # llama-server may use the full file path as the model's ID. Keep only the
         # file name, so run logs don't include your username.
         self.name = self._model_id.split("/")[-1]
 
-    def _loaded_model(self) -> str:
+    def _loaded_model(self) -> tuple[str, int | None]:
+        """Return the model's ID and its context size, if the server reports it."""
         try:
             models = self._client.models.list().data
         except OpenAIError as e:
             raise ModelError(f"Can't reach llama-server at {config.MODEL_URL}: {e}") from e
         if not models:
             raise ModelError(f"llama-server at {config.MODEL_URL} has no model loaded.")
-        return models[0].id
+        # "meta" is extra information that only llama-server sends.
+        return models[0].id, (getattr(models[0], "meta", None) or {}).get("n_ctx")
 
     def ask(self, messages: list[dict]) -> Reply:
         """Send the whole conversation and return the model's next message."""

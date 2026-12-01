@@ -33,7 +33,7 @@ def traceback(error):
 
 class FakeModel:
     """Gives prepared replies and saves every conversation it was sent."""
-    name, seed = "fake-model", 42
+    name, seed, context_size = "fake-model", 42, 32768
 
     def __init__(self, *replies):
         self.replies = list(replies)
@@ -129,8 +129,15 @@ class LoopTest(unittest.TestCase):
     def test_a_timeout_fails_even_if_the_output_was_right(self):
         result = self.solve([REPLY, REPLY], [board_run(runner.TIMEOUT), GOOD])
         self.assertEqual(result.outcomes, [loop.TIMEOUT, loop.PASS])
-        self.assertIn("TIMEOUT: the program was still running after 10 s.",
-                      self.model.conversations[1][3]["content"])
+        self.assertTrue(self.model.conversations[1][3]["content"].startswith(
+            "TIMEOUT: the program was still running after 10 s.\n"
+            f"The task is: {TASK.prompt}\nLast output:\nhello\n"))
+
+    def test_long_timeout_feedback_still_repeats_the_task(self):
+        for task in TASKS.values():
+            run = RunResult(runner.TIMEOUT, [OutputLine(0, "x" * 5000)])
+            _, feedback = loop.judge(task, None, run)
+            self.assertIn(f"The task is: {task.prompt}\n", loop.shorten(feedback))
 
     def test_long_feedback_is_shortened(self):
         run = board_run(runner.ERROR, error=traceback("ValueError: " + "x" * 9000 + "END"))
@@ -205,8 +212,8 @@ class LoopTest(unittest.TestCase):
     def test_saves_the_evidence_for_every_attempt(self):
         result = self.solve(["no code here", REPLY], [GOOD])
         info = self.read_json(result, "run.json")
-        self.assertEqual((info["result"], info["attempts"], info["model"], info["seed"]),
-                         ("passed", 2, "fake-model", 42))
+        self.assertEqual((info["result"], info["attempts"], info["model"], info["seed"],
+                          info["context_size"]), ("passed", 2, "fake-model", 42, 32768))
 
         self.assertEqual(self.read(result, "attempt_1/reply.txt"), "no code here")
         self.assertFalse((Path(result.folder) / "attempt_1/code.py").exists())

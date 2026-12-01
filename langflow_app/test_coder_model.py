@@ -205,6 +205,12 @@ class WriteConversationTest(unittest.TestCase):
         self.assertEqual(listed, TOOLS)
         self.assertEqual(TOOLS[0]["description"], "Run test code.\n\nThis doesn't grade the code.")
 
+    def test_pasted_instructions_are_always_the_same(self):
+        text = (PROJECT / "agent" / "AGENTS.md").read_text()
+        for pasted in (text, text.strip(), f"\n\n{text}\n  "):
+            system = write_conversation([SystemMessage(pasted)], TOOLS)[0]["content"]
+            self.assertTrue(system.startswith(text.strip() + "\n\nTools:\n"))
+
     def test_7b_never_sees_the_request_id(self):
         self.assertNotIn("request_id", json.dumps(TOOLS))
         self.assertEqual(TOOLS[0]["parameters"]["required"], ["code", "seconds"])
@@ -219,7 +225,7 @@ class FakeServer(BaseHTTPRequestHandler):
     def do_GET(self):
         self.answer(200, {"object": "list", "data": [
             {"id": f"/Users/me/{self.server.model}", "object": "model", "created": 0,
-             "owned_by": "me"}]})
+             "owned_by": "me", "meta": self.server.meta}]})
 
     def do_POST(self):
         body = self.rfile.read(int(self.headers["Content-Length"]))
@@ -250,6 +256,7 @@ class ServerTest(RunTest):
         super().setUp()
         self.server = HTTPServer(("127.0.0.1", 0), FakeServer)
         self.server.model, self.server.requests, self.server.replies = MODEL, [], []
+        self.server.meta = {"n_ctx": config.CONTEXT_SIZE}
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
@@ -390,6 +397,15 @@ class StopTest(ServerTest):
             self.assertNotIn("/Users/me", str(caught.exception))
             self.assertEqual(self.ended()[0], "running")  # you can load it and try again
         self.assertEqual(self.server.requests, [])
+
+    def test_a_run_needs_the_right_context_size(self):
+        for meta in ({"n_ctx": 8192}, {}, None):
+            self.server.meta = meta
+            with self.subTest(meta), self.assertRaises(ServerError) as caught:
+                self.ask(RUN)
+            self.assertIn(f"Start llama-server with -c {config.CONTEXT_SIZE}",
+                          str(caught.exception))
+        self.assertEqual((self.server.requests, self.ended()[0]), ([], "running"))
 
     def test_a_server_that_is_off_does_not_use_the_run(self):
         with self.assertRaises(ServerError) as caught:

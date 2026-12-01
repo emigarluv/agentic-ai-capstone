@@ -80,7 +80,10 @@ def judge(task: Task, checked: SafetyResult, run: RunResult | None) -> tuple[str
         return HARNESS_ERROR, run.error
     if run.status == runner.TIMEOUT:
         last_lines = "\n".join(line.text for line in run.lines[-5:]) or "(none)"
+        # Repeat the task, because a timeout alone doesn't say what was expected. It goes
+        # near the start so that shorten() never cuts it out.
         feedback = (f"TIMEOUT: the program was still running after {task.timeout:g} s.\n"
+                    f"The task is: {task.prompt}\n"
                     f"Last output:\n{last_lines}")
         note = led_note(run)
         return TIMEOUT, f"{feedback}\n\n{note}" if note else feedback
@@ -120,6 +123,7 @@ def solve(task: Task, model: Model, runs_dir: Path = config.RUNS_DIR,
         "seed": model.seed,
         "temperature": config.TEMPERATURE,
         "max_tokens": config.MAX_TOKENS,
+        "context_size": model.context_size,
         "max_attempts": config.MAX_ATTEMPTS,
     })
     try:

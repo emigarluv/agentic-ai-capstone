@@ -1,7 +1,8 @@
-"""Stands in for 7B to test step 4 in Langflow with the real board.
+"""Stands in for 7B to test the flow in Langflow with the real board.
 
 It sends four prepared replies for task 1 and checks what Coder Model sends back. It
-then waits to make sure Coder Model doesn't ask again after the run passes. From the
+also makes sure Langflow has the current AGENTS.md and tool descriptions. It then
+waits to make sure Coder Model doesn't ask again after the run passes. From the
 project folder, start a practice run. Then start this:
 
     esp-venv/bin/python start_run.py 1 --prepared
@@ -12,18 +13,21 @@ different model name. A practice run can't use 7B, and a real run can't use thes
 replies. It stops on its own.
 """
 
+import inspect
 import json
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
+import mcp_server
 from harness import config
 
 PORT = 8080
 WAIT = 30  # seconds to watch for an extra request. The last board run takes about 6.
-GOOD = (Path(__file__).resolve().parent.parent / "tests" / "solutions" / "task01"
-        / "good.py").read_text()
+PROJECT = Path(__file__).resolve().parent.parent
+GOOD = (PROJECT / "tests" / "solutions" / "task01" / "good.py").read_text()
+INSTRUCTIONS = (PROJECT / "agent" / "AGENTS.md").read_text().strip()
 
 
 def ask_for(tool: str, **arguments) -> str:
@@ -39,24 +43,35 @@ def result_matches(last: str, tool: str, **expected) -> bool:
     return all(result.get(name) == value for name, value in expected.items())
 
 
-# What to check before each reply, how to check it, and the reply.
+def has_current_descriptions(first: str) -> bool:
+    """Langflow's MCP Tools block uses saved descriptions, so they can be out of date."""
+    return all(json.dumps(inspect.cleandoc(tool.__doc__), ensure_ascii=False) in first
+               for tool in (mcp_server.run_on_board, mcp_server.submit))
+
+
+# The checks before each reply, then the reply. "first" is the system message, and
+# "last" is the newest message.
 STEPS = [
-    ("7B would see both tools, but not the request ID",
-     lambda first, last: all(text in first for text in ('"run_on_board"', '"submit"'))
-     and "request_id" not in first,
+    ([("7B would see both tools, but not the request ID",
+       lambda first, last: all(text in first for text in ('"run_on_board"', '"submit"'))
+       and "request_id" not in first),
+      ("The Agent has the exact AGENTS.md text",
+       lambda first, last: first.startswith(f"{INSTRUCTIONS}\n\nTools:\n")),
+      ("The tool descriptions are current",
+       lambda first, last: has_current_descriptions(first))],
      "I'll run the code now."),  # bad on purpose: there's no request
-    ("The bad reply was rejected",
-     lambda first, last: "There's no tool request" in last,
+    ([("The bad reply was rejected",
+       lambda first, last: "There's no tool request" in last)],
      ask_for("run_on_board", code="print('hello')", seconds=5)),
-    ("The board ran the code, and the limits are right",
-     lambda first, last: result_matches(
-         last, "run_on_board", outcome="finished", message="Output:\nhello",
-         tool_requests_left=13, board_runs_left=9, submissions_left=5),
+    ([("The board ran the code, and the limits are right",
+       lambda first, last: result_matches(
+           last, "run_on_board", outcome="finished", message="Output:\nhello",
+           tool_requests_left=13, board_runs_left=9, submissions_left=5))],
      ask_for("submit", code="import os")),
-    ("The blocked code used a submission, but not a board run",
-     lambda first, last: result_matches(
-         last, "submit", outcome="blocked",
-         tool_requests_left=12, board_runs_left=9, submissions_left=4),
+    ([("The blocked code used a submission, but not a board run",
+       lambda first, last: result_matches(
+           last, "submit", outcome="blocked",
+           tool_requests_left=12, board_runs_left=9, submissions_left=4))],
      ask_for("submit", code=GOOD)),
 ]
 
@@ -65,7 +80,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.answer(200, {"object": "list", "data": [
             {"id": config.PRACTICE_MODEL, "object": "model", "created": 0,
-             "owned_by": "prepared"}]})
+             "owned_by": "prepared", "meta": {"n_ctx": config.CONTEXT_SIZE}}]})
 
     def do_POST(self):
         messages = json.loads(
@@ -74,14 +89,15 @@ class Handler(BaseHTTPRequestHandler):
         if number >= len(STEPS):
             return self.fail("Coder Model asked again after the last reply", messages)
 
-        name, check, reply = STEPS[number]
-        try:
-            passed = check(messages[0]["content"], messages[-1]["content"])
-        except Exception as e:  # stop the test instead of leaving it waiting
-            return self.fail(f"{name} ({e!r})", messages)
-        if not passed:
-            return self.fail(name, messages)
-        print(f"PASS: {name}", flush=True)
+        checks, reply = STEPS[number]
+        for name, check in checks:
+            try:
+                passed = check(messages[0]["content"], messages[-1]["content"])
+            except Exception as e:  # stop the test instead of leaving it waiting
+                return self.fail(f"{name} ({e!r})", messages)
+            if not passed:
+                return self.fail(name, messages)
+            print(f"PASS: {name}", flush=True)
         self.answer(200, {
             "id": "x", "object": "chat.completion", "created": 0,
             "model": config.PRACTICE_MODEL,

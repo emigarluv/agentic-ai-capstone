@@ -196,11 +196,12 @@ def write_conversation(messages: list, tools: list[dict]) -> list[dict]:
     Earlier requests use the same JSON format that 7B must use, so they're also
     examples of the right format.
     """
-    system = [str(m.text) for m in messages if isinstance(m, SystemMessage)]
+    # Copying and pasting can add blank lines, so remove them from the start and end.
+    system = [str(m.text).strip() for m in messages if isinstance(m, SystemMessage)]
     if tools:
         tool_list = "\n".join(json.dumps(tool, ensure_ascii=False) for tool in tools)
         system.append(f"Tools:\n{tool_list}\n\n{HOW_TO_ASK}")
-    system = [text for text in system if text.strip()]
+    system = [text for text in system if text]
     chat = [{"role": "system", "content": "\n\n".join(system)}] if system else []
 
     for message in messages:
@@ -293,7 +294,7 @@ class CoderChat(BaseChatModel):
 
         with OpenAI(base_url=self.server_url, api_key="not-needed",
                     timeout=TIMEOUT, max_retries=0) as client:
-            self._check_model(client, settings["model"])
+            self._check_model(client, settings)
             while not (final := run.final_message()):
                 number = run.save_prompt(chat)
                 reply, details = self._ask(client, chat, settings)
@@ -318,16 +319,23 @@ class CoderChat(BaseChatModel):
                         "args": {REQUEST_ID: request_id, **arguments}}]))
         return _result(AIMessage(content=final))
 
-    def _check_model(self, client: OpenAI, expected: str) -> None:
-        """Make sure the run's model is loaded, so we don't test another one by mistake."""
+    def _check_model(self, client: OpenAI, settings: dict) -> None:
+        """Make sure the server has this run's model and context size."""
         try:
             models = client.models.list().data
         except OpenAIError as e:
             raise ServerError(f"Can't reach llama-server at {self.server_url}: {e}") from e
         # The ID can be a full path. Use only the file name, so errors don't show your username.
         loaded = models[0].id.split("/")[-1] if models else "no model"
-        if loaded != expected:
-            raise ServerError(f"The server has {loaded} loaded, but this run needs {expected}.")
+        if loaded != settings["model"]:
+            raise ServerError(f"The server has {loaded} loaded, but this run needs "
+                              f"{settings['model']}.")
+        # "meta" is extra information that only llama-server sends.
+        size = (getattr(models[0], "meta", None) or {}).get("n_ctx")
+        if size != settings["context_size"]:
+            raise ServerError(f"The context size is {size}, but this run needs "
+                              f"{settings['context_size']}. Start llama-server with "
+                              f"-c {settings['context_size']}.")
 
     def _ask(self, client: OpenAI, chat: list[dict], settings: dict) -> tuple[str, dict]:
         """Return 7B's reply and details about it."""

@@ -102,6 +102,7 @@ def create_run(task, seed: int, model: str, reset_board: Callable[[], object]) -
             "seed": seed,
             "temperature": config.TEMPERATURE,
             "max_tokens": config.MAX_TOKENS,
+            "context_size": config.CONTEXT_SIZE,
             "limits": {"tool_requests": config.MAX_TOOL_REQUESTS,
                        "board_runs": config.MAX_BOARD_RUNS,
                        "submissions": config.MAX_ATTEMPTS},

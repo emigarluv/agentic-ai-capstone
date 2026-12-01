@@ -25,19 +25,32 @@ server = FastMCP("esp32-board", log_level="WARNING")
 
 @server.tool()
 def run_on_board(request_id: str, code: str, seconds: float) -> dict[str, Any]:
-    """Run MicroPython test code on the ESP32 for 1 to 15 seconds.
+    """Test MicroPython code on the ESP32. This doesn't grade the code.
 
-    Returns what the code printed, any error, and what the LED did if the
-    task uses the LED. This doesn't grade the code.
+    Inputs:
+    code: the whole program to run
+    seconds: the time limit, from 1 to 15. The program stops if it reaches the limit.
+
+    Returns the outcome, which is finished, error, timeout, syntax, blocked, or
+    invalid. Finished means the code ran, not that it's correct. The message has the
+    printed output, any error, and what the LED did if the task uses the LED. If the
+    code was blocked or invalid, the message says why. The result also shows how many
+    tool requests, board runs, and submissions are left.
     """
     return tools.run_on_board(request_id, code, seconds)
 
 
 @server.tool()
 def submit(request_id: str, code: str) -> dict[str, Any]:
-    """Run the final MicroPython code on the ESP32 and grade it.
+    """Submit your final MicroPython code. It runs on the ESP32 and is graded.
 
-    Returns pass, or feedback about what happened. Send the whole program.
+    Inputs:
+    code: the whole program to grade
+
+    Each task has its own time limit. If the outcome is pass, the task is complete and
+    the run is over. Any other outcome means the code didn't pass, and the message says
+    what happened. If the run isn't over, you can send another submission. The result
+    also shows how many tool requests, board runs, and submissions are left.
     """
     return tools.submit(request_id, code)
 
