@@ -1,0 +1,8 @@
+{
+  "valid": false,
+  "problem": "There's no tool request in your reply.",
+  "finish_reason": "stop",
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "seconds": 0.004
+}

@@ -1,0 +1,10 @@
+{
+  "outcome": "blocked",
+  "message": "BLOCKED line 1: module 'os' is not allowed. Allowed modules: binascii, gc, hashlib, machine, math, micropython, network, random, time.",
+  "tool_requests_left": 12,
+  "board_runs_left": 9,
+  "submissions_left": 4,
+  "run_over": false,
+  "seconds": 0.0,
+  "run": null
+}
