@@ -18,6 +18,10 @@ from harness.runner import LedReading, OutputLine, RunResult
 SPY_CODE = (Path(__file__).resolve().parent.parent / "board" / "pin_spy.py").read_text()
 TRACEBACK = "Traceback (most recent call last):"
 
+# An invisible character at the start of every spy line. Normal output shouldn't
+# include it, so we can still find a spy line if a timeout cuts it off.
+MARK = "\x02"
+
 
 def wrap(code: str, watch_led: bool) -> tuple[str, str]:
     """Return the program to send to the board, and the spy's tag for this run.
@@ -28,7 +32,7 @@ def wrap(code: str, watch_led: bool) -> tuple[str, str]:
     # ascii() turns the code into quoted text that keeps every character.
     if not watch_led:
         return f'exec({ascii(code)}, {{"__name__": "__main__"}})\n', ""
-    tag = secrets.token_hex(4)
+    tag = MARK + secrets.token_hex(4)
     return (f"{SPY_CODE}\n"
             f"run_with_spy({ascii(code)}, {tag!r}, {config.LED_PIN}, "
             f"{config.SPY_TIMER}, {config.SPY_EVERY_MS})\n"), tag
@@ -72,8 +76,8 @@ def _take_out_readings(run: RunResult, tag: str) -> int | None:
     if unfinished:
         lines.append(OutputLine(run.lines[-1].t, unfinished))
     # A timeout can cut off the spy's last line partway through.
-    if count is None and lines and tag in lines[-1].text:
-        lines[-1].text = lines[-1].text.split(tag)[0]
+    if count is None and lines and MARK in lines[-1].text:
+        lines[-1].text = lines[-1].text.split(MARK)[0]
         if not lines[-1].text:
             lines.pop()
     run.lines = lines

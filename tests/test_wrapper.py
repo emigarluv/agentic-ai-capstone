@@ -11,7 +11,7 @@ from harness import config, runner, wrapper
 from harness.runner import LedReading, OutputLine, RunResult
 from tasks.led import Blink, find_blinks, led_note
 
-TAG = "3f9a1c0e"
+TAG = wrapper.MARK + "3f9a1c0e"
 
 
 class FakeBoard:
@@ -162,7 +162,12 @@ class UnwrapTest(unittest.TestCase):
         self.assertEqual(run.led_problem, "")  # exactly at the limit is fine
 
     def test_a_timeout_can_cut_off_the_last_reading(self):
-        for last, expected in ((f"{TAG} PI", ["hi"]), (f"part{TAG} PIN:1", ["hi", "part"])):
+        # It can be cut off anywhere, even after the first character.
+        line = f"{TAG} PIN:1 100"
+        cases = [(line[:n], ["hi"]) for n in range(1, len(TAG) + 6)]
+        cases += [("part" + cut, ["hi", "part"]) for cut, _ in cases]
+        cases.append(("c", ["hi", "c"]))  # the program really printed this
+        for last, expected in cases:
             with self.subTest(last):
                 run = make_run("hi", f"{TAG} PIN:1 50", last, status=runner.TIMEOUT)
                 wrapper.unwrap(run, TAG)

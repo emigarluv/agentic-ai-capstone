@@ -62,6 +62,7 @@ async def main():
         r = await use(session, "run_on_board", code=ENDLESS, seconds=4)
         check("a timeout says what the LED did", r["outcome"] == "timeout"
               and "LED before the timeout: 4 blinks, about 1 second apart." in r["message"])
+        check("a cut off spy line isn't shown as output", "Output:\n(none)\n" in r["message"])
 
         r = await use(session, "submit", code=SLOW)
         check("a wrong answer gets feedback", r["outcome"] == "wrong_behavior"

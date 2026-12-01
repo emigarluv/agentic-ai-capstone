@@ -4,7 +4,8 @@
 # saved on the board. A hardware timer reads the LED pin many times a second and
 # prints what it sees, so the checker doesn't have to trust the model's prints.
 #
-# Each line starts with a random tag that changes every run, for example:
+# Each line starts with an invisible character and a random tag that changes every
+# run. For example:
 #     3f9a1c0e PIN:1 350      350 ms after the start, the pin was on
 #     3f9a1c0e END 103        the program ended after 103 readings
 
