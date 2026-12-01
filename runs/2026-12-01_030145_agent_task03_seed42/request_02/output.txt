@@ -1,0 +1,4 @@
+[  0.25 s] Traceback (most recent call last):
+[  0.25 s]   File "<string>", line 10, in <module>
+[  0.25 s]   File "<string>", line 5, in blink
+[  0.25 s] NameError: name 'time' isn't defined
