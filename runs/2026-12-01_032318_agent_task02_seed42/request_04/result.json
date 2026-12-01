@@ -1,0 +1,12 @@
+{
+  "outcome": "finished",
+  "message": "Delay and timing\nUse the :mod:`time <time>` module::\n\n    import time\n\n    time.sleep(1)           # sleep for 1 second\n    time.sleep_ms(500)      # sleep for 500 milliseconds\n    time.sleep_us(10)       # sleep for 10 microseconds\n    start = time.ticks_ms() # get millisecond counter\n    delta = time.ticks_diff(time.ticks_ms(), start) # compute time difference\n\n---\n\nQuick reference for the ESP32\n:alt: ESP32 board\n    :width: 640px\n\nThe Espressif ESP32 Development Board (image attribution: Adafruit).\n\nBelow is a quick reference for ESP32-based boards.  If it is your first time\nworking with this board it may be useful to get an overview of the microcontroller:\n\n.. toctree::\n   :maxdepth: 1\n\n   general.rst\n   tutorial/index.rst\n\nNote that there are several varieties of ESP32 -- ESP32, ESP32C3, ESP32C6, ESP32S2, ESP32S3 --\nsupported by MicroPython, with some differences in functionality between them.\n\n---\n\nGeneral board control\nThe MicroPython REPL is on UART0 (GPIO1=TX, GPIO3=RX) at baudrate 115200.\nTab-completion is useful to find out what methods an object has.\nPaste mode (ctrl-E) is useful to paste a large slab of Python code into\nthe REPL.\n\nThe :mod:`machine` module::\n\n    import machine\n\n    machine.freq()          # get the current frequency of the CPU\n    machine.freq(240000000) # set the CPU frequency to 240 MHz\n\nThe :mod:`esp` module::\n\n    import esp\n\n    esp.osdebug(None)       # turn off vendor O/S debugging messages\n    esp.osdebug(0)          # redirect vendor O/S debugging messages to UART(0)\n\n    # low level methods to interact with flash storage\n    esp.flash_size()",
+  "tool_requests_left": 11,
+  "board_runs_left": 9,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 0.003,
+  "run": null,
+  "rule": null,
+  "repeat_of": null
+}

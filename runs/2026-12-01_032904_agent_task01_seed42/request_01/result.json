@@ -1,0 +1,32 @@
+{
+  "outcome": "error",
+  "message": "Output:\nTraceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nNameError: name 'machine' isn't defined",
+  "tool_requests_left": 14,
+  "board_runs_left": 9,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 0.665,
+  "run": {
+    "status": "error",
+    "lines": [
+      {
+        "t": 0.050969667034223676,
+        "text": "Traceback (most recent call last):"
+      },
+      {
+        "t": 0.051009332993999124,
+        "text": "  File \"<string>\", line 2, in <module>"
+      },
+      {
+        "t": 0.05101133300922811,
+        "text": "NameError: name 'machine' isn't defined"
+      }
+    ],
+    "error": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nNameError: name 'machine' isn't defined",
+    "duration": 0.14697691693436354,
+    "recovery": "soft_reset",
+    "led_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

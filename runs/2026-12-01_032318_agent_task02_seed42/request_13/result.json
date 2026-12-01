@@ -1,0 +1,12 @@
+{
+  "outcome": "error",
+  "message": "This is a repeat of request 1, which failed. It didn't run again.\nOutput:\nTraceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nNameError: name 'time' isn't defined\n\nLED: no blinks (it never turned on).",
+  "tool_requests_left": 2,
+  "board_runs_left": 9,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 0.0,
+  "run": null,
+  "rule": 1,
+  "repeat_of": 1
+}

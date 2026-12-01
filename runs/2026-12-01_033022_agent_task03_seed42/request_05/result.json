@@ -1,0 +1,19 @@
+{
+  "outcome": "finished",
+  "message": "Output:\n(none)\n\nLED: 6 blinks, on for about 600, 200, 600, 200, 200, 600 ms.",
+  "tool_requests_left": 10,
+  "board_runs_left": 7,
+  "submissions_left": 4,
+  "run_over": false,
+  "seconds": 4.422,
+  "run": {
+    "status": "ok",
+    "lines": [],
+    "error": "",
+    "duration": 3.8794051250442863,
+    "recovery": "soft_reset",
+    "led_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

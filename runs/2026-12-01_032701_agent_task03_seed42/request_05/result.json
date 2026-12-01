@@ -1,0 +1,12 @@
+{
+  "outcome": "wrong_behavior",
+  "message": "This is a repeat of request 3, which failed. It didn't run again.\nFAIL: expected SOS in Morse code, saw short, short, short, long, long, short, short, short",
+  "tool_requests_left": 10,
+  "board_runs_left": 7,
+  "submissions_left": 3,
+  "run_over": false,
+  "seconds": 0.0,
+  "run": null,
+  "rule": 1,
+  "repeat_of": 3
+}
