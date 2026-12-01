@@ -2,7 +2,7 @@
 
 import unittest
 
-from harness.runner import OK, LedReading, OutputLine, RunResult
+from harness.runner import OK, LedReading, OutputLine, RunResult, ScreenReading
 from tasks import TASKS
 
 
@@ -25,6 +25,55 @@ def led_run(*steps, first_reading=0):
     times = [*range(first_reading, now, 50), now]
     return RunResult(OK, led=[
         LedReading(t, [value for start, value in changes if start <= t][-1]) for t in times])
+
+
+def screen_run(*pictures):
+    """Make screen readings from (ms, text, text, ...) items, like the driver does."""
+    return RunResult(OK, screens=[ScreenReading(0, [])] + [
+        ScreenReading(ms, [[text, 0, 16 * i] for i, text in enumerate(texts)])
+        for ms, *texts in pictures])
+
+
+class ScreenTasksTest(unittest.TestCase):
+    def assert_results(self, number, passed, cases):
+        for pictures in cases:
+            with self.subTest(task=number, pictures=pictures):
+                verdict = TASKS[number].check(screen_run(*pictures))
+                self.assertEqual(verdict.passed, passed, verdict.message)
+
+    def test_hello_must_be_the_only_text_left_on_the_screen(self):
+        self.assert_results(8, True, [[(100, "HELLO")], [(50, "x"), (100, "HELLO")]])
+        self.assert_results(8, False, [[], [(100, "hello")], [(100, "HELLO", "WORLD")],
+                                       [(100, "HELLO"), (900,)], [(100, "HELL")]])
+        self.assertFalse(TASKS[8].check(run_with((0, "HELLO"))).passed)
+
+    def test_the_countdown_needs_every_number_and_the_right_timing(self):
+        numbers = "543210"
+        good = [(i * 1030, n) for i, n in enumerate(numbers)]
+        blanks = [p for i, n in enumerate(numbers) for p in ((i * 1000 - 30,), (i * 1000, n))]
+        again = [p for i, n in enumerate(numbers) for p in ((i * 1000, n), (i * 1000 + 500, n))]
+        self.assert_results(10, True, [good, blanks, again, [*good, (7000,)]])
+        self.assert_results(10, False, [
+            [], good[:-1], good[::-1], [(i * 500, n) for i, n in enumerate(numbers)],
+            [(i * 1300, n) for i, n in enumerate(numbers)], [(0, *numbers)], [*good, (6200, "done")]])
+
+
+class Task9Test(unittest.TestCase):
+    def check(self, texts, *steps):
+        run = led_run(*steps)
+        run.lines = [OutputLine(i, text) for i, text in enumerate(texts)]
+        return TASKS[9].check(run).passed
+
+    def test_needs_the_numbers_and_one_blink_for_each(self):
+        numbers, blinks = [str(n) for n in range(1, 11)], [(0, 100)] + [(1, 500), (0, 500)] * 10
+        self.assertTrue(self.check(numbers, *blinks))
+        self.assertTrue(self.check(numbers, (0, 100), *[(1, 200), (0, 800)] * 10))
+        for texts, steps in ((numbers, blinks[:-2]), (numbers, [(0, 500)]),
+                             (numbers[:-1], blinks), ([" ".join(numbers)], blinks),
+                             ([str(n) for n in range(10)], blinks),
+                             (numbers, [(0, 100)] + [(1, 250), (0, 250)] * 10)):
+            with self.subTest(texts=texts, steps=len(steps)):
+                self.assertFalse(self.check(texts, *steps))
 
 
 class Task1Test(unittest.TestCase):
