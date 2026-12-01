@@ -1,0 +1,10 @@
+{
+  "outcome": "format",
+  "feedback": "FORMAT: reply with exactly one python block.",
+  "reply": {
+    "finish_reason": "length",
+    "prompt_tokens": 2066,
+    "completion_tokens": 1024
+  },
+  "run": null
+}

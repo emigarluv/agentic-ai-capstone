@@ -1,0 +1,10 @@
+[
+  {
+    "role": "system",
+    "content": "You write MicroPython code for an ESP32.\nPin map: the built-in LED is on GPIO 2.\nReply with exactly one ```python code block and nothing else."
+  },
+  {
+    "role": "user",
+    "content": "Print \"hello\" 5 times, 1 second apart."
+  }
+]

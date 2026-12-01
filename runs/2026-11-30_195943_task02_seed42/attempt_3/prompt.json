@@ -1,0 +1,26 @@
+[
+  {
+    "role": "system",
+    "content": "You write MicroPython code for an ESP32.\nPin map: the built-in LED is on GPIO 2.\nReply with exactly one ```python code block and nothing else."
+  },
+  {
+    "role": "user",
+    "content": "Blink the LED at 1 Hz for 5 seconds."
+  },
+  {
+    "role": "assistant",
+    "content": "```python\nimport time\n\nled = 2  # Built-in LED on GPIO 2\n\nfor i in range(5):\n    time.sleep(1)\n    led = not led  # Toggle state\n```"
+  },
+  {
+    "role": "user",
+    "content": "FAIL: expected the LED to blink at 1 Hz for 5 seconds, saw no blinks (the LED never turned on)\n\nFix the program. Reply with the whole program in exactly one ```python code block."
+  },
+  {
+    "role": "assistant",
+    "content": "```python\nimport time\n\nled = 2  # Built-in LED on GPIO 2\n\nfor i in range(5):\n    time.sleep(1)\n    led = not led  # Toggle state\n    # Ensure the pin is set to HIGH before toggling to guarantee a blink\n    led = 1\n```"
+  },
+  {
+    "role": "user",
+    "content": "FAIL: expected the LED to blink at 1 Hz for 5 seconds, saw no blinks (the LED never turned on)\n\nFix the program. Reply with the whole program in exactly one ```python code block."
+  }
+]
