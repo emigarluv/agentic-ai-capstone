@@ -1,0 +1,7 @@
+{
+  "valid": true,
+  "finish_reason": "stop",
+  "prompt_tokens": 1103,
+  "completion_tokens": 76,
+  "seconds": 3.357
+}

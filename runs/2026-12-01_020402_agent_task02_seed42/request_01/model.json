@@ -1,0 +1,8 @@
+{
+  "valid": false,
+  "problem": "Use plain JSON or exactly one complete json block.",
+  "finish_reason": "stop",
+  "prompt_tokens": 566,
+  "completion_tokens": 131,
+  "seconds": 5.198
+}

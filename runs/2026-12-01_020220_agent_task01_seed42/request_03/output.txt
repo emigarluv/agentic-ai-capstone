@@ -1,0 +1,3 @@
+[  0.06 s] Traceback (most recent call last):
+[  0.06 s]   File "<string>", line 2, in <module>
+[  0.06 s] NameError: name 'machine' isn't defined
