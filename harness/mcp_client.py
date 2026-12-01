@@ -1,7 +1,6 @@
 """Starts the MCP server and connects to it.
 
-The harness uses this to send tool requests to the server. The model doesn't
-connect to the server itself.
+Our tests use this. During agent runs, Langflow starts the server instead.
 """
 
 import sys
@@ -17,12 +16,13 @@ SERVER = Path(__file__).resolve().parent.parent / "mcp_server.py"
 
 
 @asynccontextmanager
-async def connect(task_id: int):
-    """Start a server for one task, and stop it when we're done."""
+async def connect():
+    """Start a server, and stop it when we're done."""
     server = StdioServerParameters(
         command=sys.executable,
-        args=[str(SERVER), str(task_id)],
-        env={"ESP32_PORT": config.PORT},  # the server doesn't get this setting by itself
+        args=[str(SERVER)],
+        # The server doesn't get these settings by itself.
+        env={"ESP32_PORT": config.PORT, "ESP32_RUNS_DIR": str(config.RUNS_DIR)},
     )
     async with stdio_client(server) as (read, write), ClientSession(read, write) as session:
         await session.initialize()

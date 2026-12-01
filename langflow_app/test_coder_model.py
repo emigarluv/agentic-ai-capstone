@@ -11,23 +11,29 @@ import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from langchain.agents import create_agent
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import StructuredTool
+from lfx.base.mcp.util import MCPStdioClient, update_tools
 from lfx.components.models_and_agents.agent import AgentComponent
 from lfx.custom import Component
 from lfx.custom.utils import build_custom_component_template
 
+from harness import config, runfile
 from langflow_app import coder_model
-from langflow_app.coder_model import (CoderChat, CoderModel, RequestError, ServerError,
-                                      describe_tool, read_request, write_conversation)
+from langflow_app.coder_model import (CoderModel, RequestError, ServerError, SetupError,
+                                      describe_tool, is_submission, read_request,
+                                      write_conversation)
+from tests.run_helpers import TASK, RunTest
 
 FILE = Path(coder_model.__file__)
-MODEL = "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+PROJECT = FILE.parent.parent
+MODEL = config.MODEL_FILE
 
 
-def run_on_board(code: str, seconds: float) -> str:
+def run_on_board(request_id: str, code: str, seconds: float) -> str:
     """Run test code.
 
     This doesn't grade the code.
@@ -35,9 +41,14 @@ def run_on_board(code: str, seconds: float) -> str:
     return f"ran {code!r} for {seconds} s"
 
 
-def submit(code: str) -> str:
+def submit(request_id: str, code: str) -> str:
     """Grade the final code."""
     return "PASS"
+
+
+def practice(text: str) -> str:
+    """A tool that doesn't use the run file."""
+    return text
 
 
 def make_tools():
@@ -113,6 +124,7 @@ class ReadRequestTest(unittest.TestCase):
             (RUN.replace("5", "-Infinity"), "can't be used"),
             (RUN.replace("5", "1e999"), "can't be used"),
             (RUN.replace("5", "9" * 5000), "isn't valid"),
+            (RUN.replace("hi", "\\ud800"), "a character that can't be used"),
             ("[" * 200_000, "isn't valid"),
             # The wrong fields, tool, or inputs
             ("{}", '"name" and "arguments"'),
@@ -125,6 +137,7 @@ class ReadRequestTest(unittest.TestCase):
             (request(code="x"), "Missing input: seconds."),
             (request("submit", code="x", task=2),
              "Unknown input: task. Allowed inputs: code."),
+            (request("submit", code="x", request_id="call_1"), "Unknown input: request_id"),
             (request("submit", code=5), '"code" must be this type: string.'),
             (request(code="x", seconds="5"), '"seconds" must be this type: number.'),
             (request(code="x", seconds=True), '"seconds" must be this type: number.'),
@@ -144,14 +157,32 @@ class ReadRequestTest(unittest.TestCase):
             self.assertNotIn("SECRET", str(caught.exception))
 
 
+    def test_knows_which_invalid_replies_use_a_submission(self):
+        submission = request("submit", code="print('hi')")
+        uses_one = [submission[:-1], f"Sure! {submission}", f"{submission}\n{RUN}",
+                    '{"name": "submit", "arguments": {"code": "print(',
+                    '{"name": "submit", "arguments": {"code": """x"""}}',
+                    request("submit", code="x", task=2)]
+        does_not = ["", "I'll submit the code.", RUN[:-1], request("submit"),
+                    request("submit", code=""), request("submit", code=" "),
+                    request("submit", code=5), '{"name": "submit", "arguments": {"code": ""',
+                    request(code='{"name": "submit", "arguments": {"code": "x"}}')[:-1]]
+        for reply in uses_one:
+            self.assertTrue(is_submission(reply), reply)
+        for reply in does_not:
+            self.assertFalse(is_submission(reply), reply)
+
+
 class WriteConversationTest(unittest.TestCase):
     def test_includes_earlier_requests_and_results(self):
         chat = write_conversation([
             SystemMessage("Be brief."),
             HumanMessage("Print hi."),
-            AIMessage("", tool_calls=[{"name": "run_on_board", "args": RUN_INPUTS, "id": "1"}]),
+            AIMessage("", tool_calls=[{"name": "run_on_board", "id": "1",
+                                       "args": {"request_id": "1", **RUN_INPUTS}}]),
             ToolMessage("Output:\nhi", name="run_on_board", tool_call_id="1"),
-            AIMessage("", tool_calls=[{"name": "submit", "args": {"code": "é"}, "id": "2"}]),
+            AIMessage("", tool_calls=[{"name": "submit", "id": "2",
+                                       "args": {"request_id": "2", "code": "é"}}]),
             ToolMessage("USB problem", name="submit", tool_call_id="2", status="error"),
             AIMessage("All done."),
         ], TOOLS)
@@ -174,9 +205,12 @@ class WriteConversationTest(unittest.TestCase):
         self.assertEqual(listed, TOOLS)
         self.assertEqual(TOOLS[0]["description"], "Run test code.\n\nThis doesn't grade the code.")
 
-    def test_without_tools_the_messages_stay_the_same(self):
-        self.assertEqual(write_conversation([HumanMessage("hi")], []),
-                         [{"role": "user", "content": "hi"}])
+    def test_7b_never_sees_the_request_id(self):
+        self.assertNotIn("request_id", json.dumps(TOOLS))
+        self.assertEqual(TOOLS[0]["parameters"]["required"], ["code", "seconds"])
+        with self.assertRaises(SetupError) as caught:
+            describe_tool(StructuredTool.from_function(practice))
+        self.assertIn("practice can't be used", str(caught.exception))
 
 
 class FakeServer(BaseHTTPRequestHandler):
@@ -211,106 +245,177 @@ class FakeServer(BaseHTTPRequestHandler):
         pass  # keep the test output clean
 
 
-class ServerTest(unittest.TestCase):
+class ServerTest(RunTest):
     def setUp(self):
+        super().setUp()
         self.server = HTTPServer(("127.0.0.1", 0), FakeServer)
         self.server.model, self.server.requests, self.server.replies = MODEL, [], []
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
+        self.settings = {"server_url": f"http://127.0.0.1:{self.server.server_port}/v1",
+                         "project_folder": str(PROJECT)}
+        self.start()
 
     def model(self, *replies, **settings):
         """Build the model the way Langflow does, but use the fake server."""
         self.server.replies = list(replies)
-        url = f"http://127.0.0.1:{self.server.server_port}/v1"
-        return CoderModel(server_url=url, **settings).build_model()
+        return CoderModel(**{**self.settings, **settings}).build_model()
 
-    def ask(self, *replies, messages=("go",), **settings):
+    def ask(self, *replies, history=(), prompt=TASK.prompt, **settings):
         return self.model(*replies, **settings).bind_tools(make_tools()).invoke(
-            [HumanMessage(m) if isinstance(m, str) else m for m in messages])
+            [HumanMessage(prompt), *history])
+
+    def finish(self, answer, outcome="finished", **counts):
+        """Do what the server and Agent do with a request. Return the new messages."""
+        call = answer.tool_calls[0]
+        inputs = {k: v for k, v in call["args"].items() if k != "request_id"}
+        self.run_file.start_request(call["id"], call["name"], inputs)
+        result = self.run_file.finish_request(call["id"], outcome, "message", **counts)
+        return [answer, ToolMessage(json.dumps(result), name=call["name"],
+                                    tool_call_id=call["id"])]
+
+    def read(self, number, name):
+        return (self.run_file.folder / f"request_{number:02d}" / name).read_text()
 
 
 class CoderChatTest(ServerTest):
-    def test_puts_a_valid_request_in_tool_calls(self):
-        first, second = self.ask(RUN), self.ask(RUN)
-        self.assertEqual((first.content, len(first.tool_calls)), ("", 1))
-        self.assertEqual((first.tool_calls[0]["name"], first.tool_calls[0]["args"]),
-                         ("run_on_board", RUN_INPUTS))
-        self.assertNotEqual(first.tool_calls[0]["id"], second.tool_calls[0]["id"])
+    def test_saves_a_valid_request_then_gives_it_to_the_agent(self):
+        answer = self.ask(RUN)
+        [call] = answer.tool_calls
+        self.assertEqual((answer.content, call["name"]), ("", "run_on_board"))
+        self.assertEqual(call["args"], {"request_id": call["id"], **RUN_INPUTS})
+        [saved] = self.run_file.read()["requests"]
+        self.assertEqual((saved["id"], saved["status"], saved["tool"], saved["arguments"]),
+                         (call["id"], "saved", "run_on_board", RUN_INPUTS))
+        self.assertEqual(self.used(), (1, 0, 0))
 
-    def test_uses_the_settings_in_the_plan(self):
+    def test_uses_the_settings_in_the_run_file(self):
+        self.run_file = runfile.create_run(TASK, 7, MODEL, self.reset_board)
         self.ask(RUN)
         sent = self.server.requests[0]
         self.assertEqual({key: value for key, value in sent.items() if key != "messages"}, {
-            "model": MODEL, "temperature": 0.2, "seed": 42, "max_tokens": 1024, "stream": False})
+            "model": MODEL, "temperature": 0.2, "seed": 7, "max_tokens": 1024, "stream": False})
         self.assertEqual([m["role"] for m in sent["messages"]], ["system", "user"])
 
     def test_tells_7b_what_is_wrong_and_asks_again(self):
-        wrong = request("submit")
-        answer = self.ask(wrong, (RUN, "length"), "  ", RUN)
-        self.assertEqual(answer.tool_calls[0]["args"], RUN_INPUTS)
+        wrong = request("submit", code="x", extra=1)
+        answer = self.ask(wrong, (RUN, "length"), "  ", "I'm done.", RUN)
+        self.assertEqual(answer.tool_calls[0]["name"], "run_on_board")
+        self.assertEqual(self.used(), (5, 0, 1))
 
         sent = self.server.requests
-        self.assertEqual(len(sent), 4)
         self.assertEqual(sent[1]["messages"][:2], sent[0]["messages"])
         self.assertEqual(sent[1]["messages"][2], {"role": "assistant", "content": wrong})
-        for number, reason in ((1, "Missing input: code."), (2, "cut off"), (3, "empty")):
+        reasons = ("Unknown input: extra.", "cut off", "empty", "no tool request")
+        for number, reason in enumerate(reasons, start=1):
             last = sent[number]["messages"][-1]
             self.assertEqual(last["role"], "user")
             self.assertIn(reason, last["content"])
             self.assertTrue(last["content"].endswith(coder_model.HOW_TO_ASK))
 
-    def test_stops_asking_after_the_last_try(self):
-        answer = self.ask(*["not a request"] * 9)
-        self.assertEqual((len(self.server.requests), answer.tool_calls), (5, []))
-        self.assertIn("no valid tool request after 5 tries", answer.content)
-        self.assertIn("There's no tool request in your reply.", answer.content)
+    def test_saves_every_prompt_and_reply(self):
+        self.ask("I'm not sure.", RUN)
+        for number, reply in ((1, "I'm not sure."), (2, RUN)):
+            self.assertEqual(json.loads(self.read(number, "prompt.json")),
+                             self.server.requests[number - 1]["messages"])
+            self.assertEqual(self.read(number, "reply.txt"), reply)
+        first, second = (json.loads(self.read(n, "model.json")) for n in (1, 2))
+        self.assertEqual((first["valid"], first["problem"], second["valid"]),
+                         (False, "There's no tool request in your reply.", True))
+        self.assertEqual(second["finish_reason"], "stop")
+        self.assertGreater(second["seconds"], 0)
 
+    def test_15_invalid_replies_end_the_run(self):
+        answer = self.ask(*["not a request"] * 20)
+        self.assertEqual((len(self.server.requests), answer.tool_calls), (15, []))
+        self.assertEqual(answer.content,
+                         "Run over: failed. It reached the limit of 15 tool requests.")
+
+    def test_5_invalid_submissions_end_the_run(self):
+        answer = self.ask(*[request("submit", code="x")[:-1]] * 20)
+        self.assertEqual(len(self.server.requests), 5)
+        self.assertIn("limit of 5 submissions", answer.content)
+
+    def test_a_normal_reply_never_ends_the_run(self):
+        history = self.finish(self.ask(RUN))
+        answer = self.ask("It works!", request("submit", code="x"), history=history)
+        self.assertEqual(answer.tool_calls[0]["name"], "submit")
+
+    def test_does_not_ask_7b_after_the_run_ends(self):
+        history = self.finish(self.ask(request("submit", code="x")), "pass", submissions=1)
         self.server.requests.clear()
-        self.ask(*["not a request"] * 9, max_tries=2)
-        self.assertEqual(len(self.server.requests), 2)
-        with self.assertRaises(ValueError):
-            self.model(max_tries=0)
-
-    def test_allows_a_normal_reply_only_after_using_a_tool(self):
-        used = [HumanMessage("go"),
-                AIMessage("", tool_calls=[{"name": "submit", "args": {"code": "x"}, "id": "1"}]),
-                ToolMessage("PASS", name="submit", tool_call_id="1")]
-        self.assertEqual(self.ask("It passed.", messages=used).content, "It passed.")
-
-        # A bad request is still rejected after a tool was used.
-        answer = self.ask(request("submit"), RUN, messages=used)
-        self.assertEqual(answer.tool_calls[0]["name"], "run_on_board")
-
-        self.server.requests.clear()
-        self.assertEqual(len(self.ask("It passed.", RUN).tool_calls), 1)
-        self.assertEqual(len(self.server.requests), 2)
-
-    def test_sharing_tools_does_not_change_the_original_model(self):
-        model = self.model("hi")
-        self.assertEqual(len(model.bind_tools(make_tools()).tools), 2)
-        self.assertEqual(model.tools, [])
-        self.assertEqual(model.invoke("hello").content, "hi")
-        with self.assertRaises(NotImplementedError):
-            model.bind_tools(make_tools(), tool_choice="any")
-
-    def test_refuses_the_wrong_model(self):
-        self.server.model = "other.gguf"
-        with self.assertRaises(ServerError) as caught:
-            self.ask(RUN)
-        self.assertIn("has other.gguf loaded", str(caught.exception))
-        self.assertNotIn("/Users/me", str(caught.exception))
+        answer = self.ask(history=history)
+        self.assertEqual((answer.content, answer.tool_calls),
+                         ("Run over: passed on submission 1.", []))
         self.assertEqual(self.server.requests, [])
 
-    def test_a_server_problem_is_not_7bs_mistake(self):
-        with self.assertRaises(ServerError):
-            self.ask()  # the fake server sends an error
-        self.assertEqual(len(self.server.requests), 1)  # it didn't ask again
 
-        closed = CoderModel(server_url="http://127.0.0.1:1/v1").build_model()
+class StopTest(ServerTest):
+    """Problems that aren't 7B's fault."""
+
+    def test_setup_mistakes_do_not_use_the_run(self):
+        with self.assertRaises(runfile.RunError):
+            self.ask(RUN, prompt="Do something else.")
+        for folder in ("", "  ", "/does/not/exist"):
+            with self.subTest(folder), self.assertRaises(SetupError):
+                self.ask(RUN, project_folder=folder)
+        with self.assertRaises(SetupError):  # no tools are connected
+            self.model(RUN).invoke(TASK.prompt)
+        with runfile.hold("turn"), self.assertRaises(runfile.RunError):
+            self.ask(RUN)
+        with self.assertRaises(NotImplementedError):
+            self.model().bind_tools(make_tools(), tool_choice="any")
+        self.assertEqual((self.server.requests, self.used()), ([], (0, 0, 0)))
+        self.assertEqual(len(self.ask(RUN).tool_calls), 1)  # the run still works
+
+        (config.RUNS_DIR / ".active").unlink()
+        with self.assertRaises(runfile.RunError):
+            self.ask(RUN)
+
+    def test_only_one_chat_can_use_a_run(self):
+        self.ask(RUN)
+        with self.assertRaises(runfile.RunError):
+            self.ask(RUN)
+        self.assertEqual((len(self.server.requests), self.used()), (1, (1, 0, 0)))
+
+    def test_a_run_can_only_use_its_own_model(self):
+        for run_model, loaded in ((MODEL, "other.gguf"), (MODEL, config.PRACTICE_MODEL),
+                                  (config.PRACTICE_MODEL, MODEL)):
+            self.start(model=run_model)
+            self.server.model = loaded
+            with self.subTest(loaded), self.assertRaises(ServerError) as caught:
+                self.ask(RUN)
+            self.assertIn(f"has {loaded} loaded", str(caught.exception))
+            self.assertNotIn("/Users/me", str(caught.exception))
+            self.assertEqual(self.ended()[0], "running")  # you can load it and try again
+        self.assertEqual(self.server.requests, [])
+
+    def test_a_server_that_is_off_does_not_use_the_run(self):
         with self.assertRaises(ServerError) as caught:
-            closed.invoke("hi")
+            self.ask(server_url="http://127.0.0.1:1/v1")
         self.assertIn("Can't reach llama-server", str(caught.exception))
+        self.assertEqual(self.ended()[0], "running")
+
+    def test_a_server_problem_during_the_run_is_not_7bs_mistake(self):
+        answer = self.ask("not a request")  # then the fake server sends an error
+        self.assertIn("llama-server request failed", answer.content)
+        self.assertEqual((len(self.server.requests), self.used()), (2, (1, 0, 0)))
+        self.assertEqual(self.ended(), ("harness_error", "system_problem"))
+
+    def test_a_mistake_in_our_code_is_not_7bs_mistake(self):
+        with patch.object(coder_model, "read_request", side_effect=KeyError("oops")):
+            answer = self.ask(RUN)
+        self.assertIn("KeyError", answer.content)
+        self.assertEqual(self.ended(), ("harness_error", "system_problem"))
+
+    def test_a_result_that_never_came_back_is_not_7bs_mistake(self):
+        answer = self.ask(RUN)
+        call = answer.tool_calls[0]
+        error = ToolMessage("bad input", name=call["name"], tool_call_id=call["id"],
+                            status="error")
+        self.assertIn("no saved result", self.ask(RUN, history=[answer, error]).content)
+        self.assertEqual(self.ended(), ("harness_error", "system_problem"))
 
 
 class LangflowTest(ServerTest):
@@ -322,48 +427,83 @@ class LangflowTest(ServerTest):
                          [("Language Model", ["LanguageModel"])])
         values = {name: field["value"] for name, field in template["template"].items()
                   if isinstance(field, dict) and name != "code"}
-        self.assertEqual(values, {
-            "server_url": "http://127.0.0.1:8080/v1", "model_name": MODEL, "temperature": 0.2,
-            "seed": 42, "max_tokens": 1024, "max_tries": 5})
+        self.assertEqual(values, {"project_folder": "", "server_url": "http://127.0.0.1:8080/v1"})
 
         # The copy Langflow loaded must also build a working model.
         self.server.replies = [RUN]
-        component.set(server_url=f"http://127.0.0.1:{self.server.server_port}/v1")
-        answer = component.build_model().bind_tools(make_tools()).invoke("go")
-        self.assertEqual(answer.tool_calls[0]["args"], RUN_INPUTS)
+        component.set(**self.settings)
+        answer = component.build_model().bind_tools(make_tools()).invoke(TASK.prompt)
+        self.assertEqual(answer.tool_calls[0]["args"]["code"], RUN_INPUTS["code"])
 
-    def test_the_agent_can_use_tools_and_finish(self):
-        # This uses the same steps as Langflow's Agent: its own limits, then create_agent.
-        model = self.model("oops", RUN, request("submit", code="print('hi')"), "It passed.")
-        tools = make_tools()
-        settings = SimpleNamespace(max_iterations=15, tools=tools, handle_parsing_errors=False,
-                                   _gated_interrupt_on=lambda: {})
-        agent = create_agent(model=model, tools=tools, system_prompt="Be brief.",
-                             middleware=AgentComponent._build_middleware(settings, model))
+    def run_agent(self, *replies):
+        """Use Langflow's Agent limits and MCP code with our real server.
+
+        The server's USB port doesn't exist, so nothing can reach the board.
+        """
+        model = self.model(*replies)
 
         async def run():
-            final = None
-            async for event in agent.astream_events({"messages": [("user", "Print hi.")]},
-                                                    version="v2"):
-                if event["event"] == "on_chain_end" and event["name"] == "LangGraph":
-                    final = event["data"]["output"]["messages"]
-            return final
+            client = MCPStdioClient(tool_execution_timeout=180)
+            try:
+                _, tools, _ = await update_tools("esp32-board", {
+                    "command": str(PROJECT / "esp-venv/bin/python"),
+                    "args": [str(PROJECT / "mcp_server.py")],
+                    "env": {"ESP32_PORT": "/dev/does-not-exist",
+                            "ESP32_RUNS_DIR": str(config.RUNS_DIR)},
+                }, mcp_stdio_client=client)
+                settings = SimpleNamespace(
+                    max_iterations=35, tools=tools, handle_parsing_errors=False,
+                    _gated_interrupt_on=lambda: {})
+                agent = create_agent(model=model, tools=tools, system_prompt="Be brief.",
+                                     middleware=AgentComponent._build_middleware(settings, model))
+                limit = AgentComponent._compute_recursion_limit(settings)
+                final = None
+                async for event in agent.astream_events(
+                        {"messages": [("user", TASK.prompt)]}, version="v2",
+                        config={"recursion_limit": limit}):
+                    if event["event"] == "on_chain_end" and event["name"] == "LangGraph":
+                        final = event["data"]["output"]["messages"]
+                return final
+            finally:
+                await client.disconnect()
 
-        messages = asyncio.run(run())
-        self.assertEqual([type(m).__name__ for m in messages], [
-            "HumanMessage", "AIMessage", "ToolMessage", "AIMessage", "ToolMessage", "AIMessage"])
-        self.assertEqual([m.content for m in messages if isinstance(m, ToolMessage)],
-                         ["ran \"print('hi')\" for 5.0 s", "PASS"])
-        self.assertEqual(messages[-1].content, "It passed.")
+        return asyncio.run(run())
 
-        # 7B had to replace "oops" with a request. Then it saw that request and its
-        # result before choosing its next action.
-        sent = [body["messages"] for body in self.server.requests]
-        self.assertEqual(len(sent), 4)
-        self.assertIn("There's no tool request", sent[1][-1]["content"])
-        self.assertEqual([m["content"] for m in sent[2][1:]], [
-            "Print hi.", RUN, "Result from run_on_board:\nran \"print('hi')\" for 5.0 s"])
-        self.assertEqual(sent[3][-1]["content"], "Result from submit:\nPASS")
+    def test_the_agent_uses_the_real_server_until_the_run_ends(self):
+        blocked = request("submit", code="import os")
+        messages = self.run_agent("oops", request(code="import os", seconds=5), *[blocked] * 9)
+        self.assertEqual(messages[-1].content,
+                         "Run over: failed. It reached the limit of 5 submissions.")
+        results = [json.loads(m.content) for m in messages if isinstance(m, ToolMessage)]
+        self.assertEqual([r["outcome"] for r in results], ["blocked"] * 6)
+        self.assertEqual([r["submissions_left"] for r in results], [5, 4, 3, 2, 1, 0])
+        self.assertEqual((len(self.server.requests), self.used()), (7, (7, 0, 5)))
+
+        # 7B saw its earlier request and the result, but not the request ID.
+        sent = self.server.requests[2]["messages"]
+        self.assertEqual(sent[-2]["content"], request(code="import os", seconds=5))
+        self.assertTrue(sent[-1]["content"].startswith("Result from run_on_board:\n{"))
+        self.assertNotIn("request_id", json.dumps(self.server.requests))
+
+        # Every reply has its evidence.
+        for number in range(1, 8):
+            names = {p.name for p in (self.run_file.folder / f"request_{number:02d}").iterdir()}
+            self.assertEqual(names, {"prompt.json", "reply.txt", "model.json"}
+                             | (set() if number == 1 else {"code.py", "result.json"}))
+
+    def test_our_limit_ends_the_run_before_langflows_limits(self):
+        test_run = request(code="import os", seconds=5)
+        messages = self.run_agent(*[test_run] * 20)
+        self.assertEqual(messages[-1].content,
+                         "Run over: failed. It reached the limit of 15 tool requests.")
+        self.assertEqual(sum(isinstance(m, ToolMessage) for m in messages), 15)
+        self.assertEqual((len(self.server.requests), self.used()), (15, (15, 0, 0)))
+
+    def test_a_usb_problem_stops_the_agent(self):
+        messages = self.run_agent(*[request("submit", code="print('hi')")] * 5)
+        self.assertTrue(messages[-1].content.startswith("Run over: "))
+        self.assertEqual((len(self.server.requests), self.used()), (1, (1, 1, 0)))
+        self.assertEqual(self.ended(), ("harness_error", "system_problem"))
 
 
 if __name__ == "__main__":

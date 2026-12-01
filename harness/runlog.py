@@ -22,7 +22,7 @@ from pathlib import Path
 class RunLog:
     def __init__(self, runs_dir: Path, label: str, info: dict):
         started = datetime.now()
-        self.folder = _new_folder(runs_dir, f"{started:%Y-%m-%d_%H%M%S}_{label}")
+        self.folder = new_folder(runs_dir, f"{started:%Y-%m-%d_%H%M%S}_{label}")
         # If the harness is killed, the result stays "running".
         self._info = {"started": started.isoformat(timespec="seconds"), **info,
                       "result": "running"}
@@ -42,7 +42,16 @@ class RunLog:
         self.save("run.json", self._info)
 
 
-def _new_folder(runs_dir: Path, name: str) -> Path:
+def output_text(lines) -> str:
+    """What the board printed, with the time of each line."""
+    return "".join(f"[{line.t:6.2f} s] {line.text}\n" for line in lines)
+
+
+def led_csv(readings) -> str:
+    return "ms,led\n" + "".join(f"{r.ms},{r.value}\n" for r in readings)
+
+
+def new_folder(runs_dir: Path, name: str) -> Path:
     """Create a new folder. Never reuse one, so old evidence isn't overwritten."""
     number = 1
     while True:

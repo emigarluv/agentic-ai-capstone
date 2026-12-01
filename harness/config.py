@@ -31,13 +31,20 @@ RESET_TIMEOUT = 15    # one try at resetting the board after a run
 BOOT_WAIT = 2         # wait for MicroPython to start after a hard reset
 
 # The model, served by llama-server through its OpenAI-compatible API.
+# Agent runs need this exact model file. Practice runs use prepared replies instead,
+# so their results can't be mistaken for the model's.
+MODEL_FILE = "qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+PRACTICE_MODEL = "prepared-replies"
 MODEL_URL = os.environ.get("MODEL_URL", "http://localhost:8080/v1")
 MODEL_TIMEOUT = 120  # seconds to wait for one reply
 TEMPERATURE = 0.2
 MAX_TOKENS = 1024    # longest reply allowed, so a rambling model can't run forever
 DEFAULT_SEED = 42
 
-MAX_ATTEMPTS = 5      # also how many times the tool agent can use submit
-MAX_BOARD_RUNS = 10   # for the tool agent. This includes runs by submit.
-MAX_RUN_SECONDS = 15  # longest time for run_on_board
-RUNS_DIR = Path(__file__).resolve().parent.parent / "runs"
+MAX_ATTEMPTS = 5        # also how many times the tool agent can use submit
+MAX_TOOL_REQUESTS = 15  # for the tool agent. This includes invalid requests.
+MAX_BOARD_RUNS = 10     # for the tool agent. This includes runs by submit.
+MAX_RUN_SECONDS = 15    # longest time for run_on_board
+# Tests set ESP32_RUNS_DIR so they don't change the real runs.
+RUNS_DIR = Path(os.environ.get("ESP32_RUNS_DIR")
+                or Path(__file__).resolve().parent.parent / "runs")

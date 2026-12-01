@@ -1,5 +1,8 @@
 """A practice MCP server for checks 1 and 2 in step 3. It can't use the board.
 
+Those checks are done. This doesn't use the run file, so Coder Model can't use it
+anymore.
+
 Langflow starts it. Don't print anything here. Standard output only carries MCP
 messages.
 """

@@ -1,0 +1,18 @@
+[
+  {
+    "role": "system",
+    "content": "Use the tool the user asks for. After you get its result, reply in one short sentence.\n\nTools:\n{\"name\": \"run_on_board\", \"description\": \"Run MicroPython test code on the ESP32 for 1 to 15 seconds.\\n\\nReturns what the code printed, any error, and what the LED did if the\\ntask uses the LED. This doesn't grade the code.\", \"parameters\": {\"properties\": {\"code\": {\"type\": \"string\"}, \"seconds\": {\"type\": \"number\"}}, \"required\": [\"code\", \"seconds\"], \"type\": \"object\"}}\n{\"name\": \"submit\", \"description\": \"Run the final MicroPython code on the ESP32 and grade it.\\n\\nReturns pass, or feedback about what happened. Send the whole program.\", \"parameters\": {\"properties\": {\"code\": {\"type\": \"string\"}}, \"required\": [\"code\"], \"type\": \"object\"}}\n\nTo use a tool, reply with exactly one request in this JSON format and nothing else:\n{\"name\": \"tool_name\", \"arguments\": {\"input_name\": \"value\"}}"
+  },
+  {
+    "role": "user",
+    "content": "Print \"hello\" 5 times, 1 second apart."
+  },
+  {
+    "role": "assistant",
+    "content": "I'll run the code now."
+  },
+  {
+    "role": "user",
+    "content": "Your reply wasn't used. There's no tool request in your reply.\n\nTo use a tool, reply with exactly one request in this JSON format and nothing else:\n{\"name\": \"tool_name\", \"arguments\": {\"input_name\": \"value\"}}"
+  }
+]

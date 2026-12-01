@@ -1,62 +1,104 @@
-"""Stands in for llama-server during check 1 in step 3, so 7B isn't needed.
+"""Stands in for 7B to test step 4 in Langflow with the real board.
 
-It sends three prepared replies: a bad reply, a valid request, and a final reply.
-Before each one, it checks what Coder Model sent. From the project folder, run:
-    esp-venv/bin/python langflow_app/prepared_replies.py
+It sends four prepared replies for task 1 and checks what Coder Model sends back. It
+then waits to make sure Coder Model doesn't ask again after the run passes. From the
+project folder, start a practice run. Then start this:
 
-It uses the same port as llama-server, so turn llama-server off first. It stops after
-the last reply or a failed check, so it can't be mistaken for 7B later.
+    esp-venv/bin/python start_run.py 1 --prepared
+    esp-venv/bin/python -m langflow_app.prepared_replies
+
+It uses the same port as llama-server, so turn llama-server off first. It also uses a
+different model name. A practice run can't use 7B, and a real run can't use these
+replies. It stops on its own.
 """
 
 import json
-import re
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+from harness import config
 
 PORT = 8080
-MODEL = "qwen2.5-coder-7b-instruct-q4_k_m.gguf"  # the name Coder Model looks for
-REQUEST = json.dumps({"name": "practice", "arguments": {"text": "hello"}})
-RESULT = re.compile(r"Result from practice:\nReceived: hello\nCode: ([0-9a-f]{8})")
+WAIT = 30  # seconds to watch for an extra request. The last board run takes about 6.
+GOOD = (Path(__file__).resolve().parent.parent / "tests" / "solutions" / "task01"
+        / "good.py").read_text()
 
 
-def next_reply(number: int, messages: list[dict]) -> tuple[str, bool, str]:
-    """Return what to check, whether it's right, and the prepared reply."""
-    first, last = messages[0]["content"], messages[-1]["content"]
-    if number == 1:
-        return ("Coder Model sent the practice tool", '"name": "practice"' in first,
-                "I'll use the practice tool now.")  # bad on purpose: there's no request
-    if number == 2:
-        return ("Coder Model rejected the bad reply and asked again",
-                "There's no tool request" in last, REQUEST)
-    found = RESULT.fullmatch(last.strip())
-    return ("The practice tool ran, and its result came back", bool(found),
-            f"Check 1 works. The code is {found[1]}." if found else "")
+def ask_for(tool: str, **arguments) -> str:
+    return json.dumps({"name": tool, "arguments": arguments})
+
+
+def result_matches(last: str, tool: str, **expected) -> bool:
+    """Check some of the values in a tool's result."""
+    start = f"Result from {tool}:\n"
+    if not last.startswith(start):
+        return False
+    result = json.loads(last[len(start):])
+    return all(result.get(name) == value for name, value in expected.items())
+
+
+# What to check before each reply, how to check it, and the reply.
+STEPS = [
+    ("7B would see both tools, but not the request ID",
+     lambda first, last: all(text in first for text in ('"run_on_board"', '"submit"'))
+     and "request_id" not in first,
+     "I'll run the code now."),  # bad on purpose: there's no request
+    ("The bad reply was rejected",
+     lambda first, last: "There's no tool request" in last,
+     ask_for("run_on_board", code="print('hello')", seconds=5)),
+    ("The board ran the code, and the limits are right",
+     lambda first, last: result_matches(
+         last, "run_on_board", outcome="finished", message="Output:\nhello",
+         tool_requests_left=13, board_runs_left=9, submissions_left=5),
+     ask_for("submit", code="import os")),
+    ("The blocked code used a submission, but not a board run",
+     lambda first, last: result_matches(
+         last, "submit", outcome="blocked",
+         tool_requests_left=12, board_runs_left=9, submissions_left=4),
+     ask_for("submit", code=GOOD)),
+]
 
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.answer(200, {"object": "list", "data": [
-            {"id": MODEL, "object": "model", "created": 0, "owned_by": "prepared"}]})
+            {"id": config.PRACTICE_MODEL, "object": "model", "created": 0,
+             "owned_by": "prepared"}]})
 
     def do_POST(self):
-        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        self.server.number += 1
-        name, passed, reply = next_reply(self.server.number, body["messages"])
-        print(f"{'PASS' if passed else 'FAIL'}: {name}", flush=True)
-        if passed:
-            self.answer(200, {
-                "id": "x", "object": "chat.completion", "created": 0, "model": MODEL,
-                "choices": [{"index": 0, "finish_reason": "stop",
-                             "message": {"role": "assistant", "content": reply}}]})
-        else:
-            print(f"The last message was:\n{body['messages'][-1]['content']}", flush=True)
-            self.answer(500, {"error": {"message": f"Check 1 failed: {name}"}})
+        messages = json.loads(
+            self.rfile.read(int(self.headers["Content-Length"])))["messages"]
+        number, self.server.number = self.server.number, self.server.number + 1
+        if number >= len(STEPS):
+            return self.fail("Coder Model asked again after the last reply", messages)
 
-        if not passed or self.server.number == 3:
-            self.server.passed = passed
-            # This has to run in another thread, or the server would wait for itself.
-            threading.Thread(target=self.server.shutdown).start()
+        name, check, reply = STEPS[number]
+        try:
+            passed = check(messages[0]["content"], messages[-1]["content"])
+        except Exception as e:  # stop the test instead of leaving it waiting
+            return self.fail(f"{name} ({e!r})", messages)
+        if not passed:
+            return self.fail(name, messages)
+        print(f"PASS: {name}", flush=True)
+        self.answer(200, {
+            "id": "x", "object": "chat.completion", "created": 0,
+            "model": config.PRACTICE_MODEL,
+            "choices": [{"index": 0, "finish_reason": "stop",
+                         "message": {"role": "assistant", "content": reply}}]})
+        if number == len(STEPS) - 1:
+            print(f"Sent the last reply. Watching for {WAIT} seconds...", flush=True)
+            timer = threading.Timer(WAIT, self.server.shutdown)
+            timer.daemon = True  # don't keep the program open after a failure
+            timer.start()
+
+    def fail(self, name, messages):
+        self.server.failed = True
+        print(f"FAIL: {name}\nThe last message was:\n{messages[-1]['content']}", flush=True)
+        self.answer(500, {"error": {"message": f"Prepared replies failed: {name}"}})
+        # This has to run in another thread, or the server would wait for itself.
+        threading.Thread(target=self.server.shutdown).start()
 
     def answer(self, status, content):
         body = json.dumps(content).encode()
@@ -76,18 +118,21 @@ def main() -> int:
     except OSError as e:
         print(f"Can't use port {PORT}: {e}. Is llama-server on?")
         return 2
-    server.number, server.passed = 0, False
-    print("Ready. Send the check 1 message in Langflow. Press Ctrl+C to stop.", flush=True)
+    server.number, server.failed = 0, False
+    print("Ready. Send the task in Langflow. Press Ctrl+C to stop.", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nStopped before check 1 finished.")
+        print("\nStopped before the test finished.")
         return 1
     finally:
         server.server_close()
-    print("CHECK 1 PASSED HERE. Now look for the same code in Langflow's tool result and "
-          "final reply." if server.passed else "CHECK 1 FAILED")
-    return 0 if server.passed else 1
+    if server.failed:
+        print("TEST FAILED")
+        return 1
+    print("PASS: Coder Model didn't ask again\n"
+          "ALL CHECKS PASSED HERE. Langflow should say: Run over: passed on submission 2.")
+    return 0
 
 
 if __name__ == "__main__":

@@ -6,24 +6,32 @@ request isn't valid, it tells 7B what's wrong and asks again.
 
 It never runs a tool and can't use the board. The MCP server does that.
 
-Langflow saves its own copy of this file, so everything must stay in this one file.
-After changing it, update the component in Langflow too.
+It works on the active run, which start_run.py creates. The run file has the task,
+model settings, and limits. Coder Model saves every prompt and reply there. When the
+run ends, it stops asking 7B.
+
+Langflow saves its own copy of this file. After changing it, update the component in
+Langflow too. If harness/runfile.py, runlog.py, or config.py changes, restart Langflow.
 """
 
+import importlib
 import inspect
 import json
 import math
+import re
+import sys
+import time
+from pathlib import Path
 from typing import Any
-from uuid import uuid4
 
 from jsonschema import Draft202012Validator
 from langchain_core.language_models.chat_models import BaseChatModel
-from langchain_core.messages import AIMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.utils.function_calling import convert_to_openai_tool
 from lfx.custom import Component
 from lfx.field_typing import LanguageModel
-from lfx.io import FloatInput, IntInput, Output, StrInput
+from lfx.io import Output, StrInput
 from openai import OpenAI, OpenAIError
 from pydantic import Field
 
@@ -32,6 +40,7 @@ HOW_TO_ASK = (
     '{"name": "tool_name", "arguments": {"input_name": "value"}}'
 )
 ONLY_ONE = "Send exactly one request."
+REQUEST_ID = "request_id"  # added to every request, but 7B never sees it
 TIMEOUT = 120  # seconds to wait for one reply, the same as Version 1
 
 
@@ -41,6 +50,10 @@ class RequestError(Exception):
 
 class ServerError(Exception):
     """llama-server had a problem. This is not 7B's mistake."""
+
+
+class SetupError(Exception):
+    """Something isn't set up right in Langflow."""
 
 
 # --- Checking 7B's reply ---
@@ -70,7 +83,20 @@ def read_request(reply: str, tools: list[dict]) -> tuple[str, dict]:
     if not isinstance(arguments, dict):
         raise RequestError('"arguments" must be a JSON object.')
     check_inputs(arguments, inputs[name])
+    try:
+        json.dumps(arguments, ensure_ascii=False).encode()
+    except UnicodeEncodeError as e:  # half of a character, which can't be sent or saved
+        raise RequestError("The JSON has a character that can't be used.") from e
     return name, arguments
+
+
+def is_submission(reply: str) -> bool:
+    """Say whether an invalid reply asks for submit and includes code.
+
+    That also uses a submission. This reads the text, because the JSON may be broken.
+    """
+    return bool(re.search(r'"name"\s*:\s*"submit"', reply)
+                and re.search(r'"code"\s*:\s*"+\s*[^"\s,}]', reply))
 
 
 def find_json(reply: str) -> str:
@@ -147,12 +173,20 @@ def check_inputs(arguments: dict, schema: dict) -> None:
 # --- Writing the conversation for 7B ---
 
 def describe_tool(tool: Any) -> dict:
-    """Return a tool's name, description, and inputs."""
+    """Return a tool's name, description, and inputs, without its request ID."""
     details = convert_to_openai_tool(tool)["function"]
+    inputs = details.get("parameters", {})
+    if REQUEST_ID not in inputs.get("properties", {}):
+        raise SetupError(f"{details['name']} can't be used because it doesn't use the run file. "
+                         "Connect only the esp32-board server.")
     return {
         "name": details["name"],
         "description": inspect.cleandoc(details.get("description", "")),
-        "parameters": details.get("parameters") or {"type": "object", "properties": {}},
+        "parameters": {
+            **inputs,
+            "properties": {k: v for k, v in inputs["properties"].items() if k != REQUEST_ID},
+            "required": [k for k in inputs.get("required", []) if k != REQUEST_ID],
+        },
     }
 
 
@@ -178,7 +212,8 @@ def write_conversation(messages: list, tools: list[dict]) -> list[dict]:
             chat.append({"role": "user", "content": f"{kind} from {message.name}:\n{text}"})
         elif isinstance(message, AIMessage):
             for call in message.tool_calls:
-                text = json.dumps({"name": call["name"], "arguments": call["args"]},
+                arguments = {k: v for k, v in call["args"].items() if k != REQUEST_ID}
+                text = json.dumps({"name": call["name"], "arguments": arguments},
                                   ensure_ascii=False)
             chat.append({"role": "assistant", "content": text})
         else:
@@ -188,13 +223,22 @@ def write_conversation(messages: list, tools: list[dict]) -> list[dict]:
 
 # --- The model the Agent uses ---
 
+def load_runfile(project_folder: str):
+    """Load harness/runfile.py, so Coder Model and the MCP server use the same code."""
+    folder = Path(project_folder.strip()).expanduser().resolve()
+    if not project_folder.strip() or not (folder / "harness" / "runfile.py").is_file():
+        raise SetupError("In Coder Model, set Project Folder to the capstone folder.")
+    if str(folder) not in sys.path:
+        sys.path.append(str(folder))
+    runfile = importlib.import_module("harness.runfile")
+    if not Path(runfile.__file__).resolve().is_relative_to(folder):
+        raise SetupError("Langflow loaded the harness from another folder. Restart Langflow.")
+    return runfile
+
+
 class CoderChat(BaseChatModel):
     server_url: str
-    model_name: str
-    temperature: float
-    seed: int
-    max_tokens: int
-    max_tries: int = Field(ge=1)
+    project_folder: str
     tools: list[dict] = Field(default_factory=list)
 
     @property
@@ -208,71 +252,106 @@ class CoderChat(BaseChatModel):
         return self.model_copy(update={"tools": [describe_tool(tool) for tool in tools]})
 
     def _generate(self, messages, stop=None, run_manager=None, **kwargs) -> ChatResult:
-        """Return 7B's next tool request, or its normal reply after it has used a tool."""
+        """Return 7B's next tool request, or say how the run ended."""
+        runfile = load_runfile(self.project_folder)
+        if not self.tools:
+            raise SetupError("Connect MCP Tools to the Agent.")
+        try:
+            # Only one chat can use the run at a time. start_run.py checks this lock too.
+            with runfile.hold("turn", wait=False):
+                run = runfile.active_run()
+                if run is None:
+                    raise runfile.RunError("There's no active run. Use start_run.py to start one.")
+                return self._next_action(runfile, run, messages)
+        except runfile.Busy as e:
+            raise runfile.RunError("Another chat is using the run.") from e
+
+    def _next_action(self, runfile, run, messages: list) -> ChatResult:
+        run.check_chat([str(m.text) for m in messages if isinstance(m, HumanMessage)],
+                       [call["id"] for m in messages if isinstance(m, AIMessage)
+                        for call in m.tool_calls])
+        if final := run.final_message():
+            return _result(AIMessage(content=final))
+
+        try:
+            return self._ask_until_valid(run, messages)
+        except Exception as e:
+            # If nothing has been sent yet, the run can still be used after the fix.
+            if not run.read()["prompts"]:
+                raise
+            run.stop(str(e) if isinstance(e, ServerError)
+                     else f"Coder Model had an error: {e!r}")
+            return _result(AIMessage(content=run.final_message()))
+
+    def _ask_until_valid(self, run, messages: list) -> ChatResult:
+        """Ask 7B until it sends a valid request or the run ends.
+
+        Every reply uses a tool request, so this can't go on forever.
+        """
+        settings = run.read()
         chat = write_conversation(messages, self.tools)
-        used_a_tool = any(isinstance(message, ToolMessage) for message in messages)
-        problem = ""
 
         with OpenAI(base_url=self.server_url, api_key="not-needed",
                     timeout=TIMEOUT, max_retries=0) as client:
-            self._check_model(client)
-            for _ in range(self.max_tries):
-                reply, cut_off = self._ask(client, chat, stop)
-                if not self.tools:
-                    return _result(AIMessage(content=reply))
+            self._check_model(client, settings["model"])
+            while not (final := run.final_message()):
+                number = run.save_prompt(chat)
+                reply, details = self._ask(client, chat, settings)
                 try:
-                    if cut_off:
+                    if details["finish_reason"] == "length":
                         raise RequestError("Your reply was too long, so it was cut off.")
                     if not reply.strip():
                         raise RequestError("Your reply was empty.")
-                    if used_a_tool and not looks_like_request(reply):
-                        return _result(AIMessage(content=reply))
                     name, arguments = read_request(reply, self.tools)
                 except RequestError as e:
-                    problem = str(e)
+                    run.save_invalid_reply(number, reply, details, str(e), is_submission(reply))
                     chat += [
                         {"role": "assistant", "content": reply},
                         {"role": "user",
-                         "content": f"Your reply wasn't used. {problem}\n\n{HOW_TO_ASK}"},
+                         "content": f"Your reply wasn't used. {e}\n\n{HOW_TO_ASK}"},
                     ]
                 else:
-                    return _result(AIMessage(content="", tool_calls=[
-                        {"name": name, "args": arguments, "id": f"call_{uuid4().hex}"}]))
+                    # Save the request first. The server refuses any request that isn't saved.
+                    request_id = run.save_valid_reply(number, reply, details, name, arguments)
+                    return _result(AIMessage(content="", tool_calls=[{
+                        "name": name, "id": request_id,
+                        "args": {REQUEST_ID: request_id, **arguments}}]))
+        return _result(AIMessage(content=final))
 
-        # With no tool request, the Agent stops. Step 4 will add the run's own limits.
-        return _result(AIMessage(content=f"Stopped: no valid tool request after {self.max_tries} "
-                                         f"tries. Last problem: {problem}"))
-
-    def _check_model(self, client: OpenAI) -> None:
-        """Make sure the right model is loaded, so we don't test another one by mistake."""
+    def _check_model(self, client: OpenAI, expected: str) -> None:
+        """Make sure the run's model is loaded, so we don't test another one by mistake."""
         try:
             models = client.models.list().data
         except OpenAIError as e:
             raise ServerError(f"Can't reach llama-server at {self.server_url}: {e}") from e
         # The ID can be a full path. Use only the file name, so errors don't show your username.
         loaded = models[0].id.split("/")[-1] if models else "no model"
-        if loaded != self.model_name:
-            raise ServerError(f"llama-server has {loaded} loaded, but Coder Model needs "
-                              f"{self.model_name}.")
+        if loaded != expected:
+            raise ServerError(f"The server has {loaded} loaded, but this run needs {expected}.")
 
-    def _ask(self, client: OpenAI, chat: list[dict], stop: list[str] | None) -> tuple[str, bool]:
-        """Return 7B's reply and whether it was cut off."""
+    def _ask(self, client: OpenAI, chat: list[dict], settings: dict) -> tuple[str, dict]:
+        """Return 7B's reply and details about it."""
+        start = time.monotonic()
         try:
             response = client.chat.completions.create(
-                model=self.model_name,
+                model=settings["model"],
                 messages=chat,
-                temperature=self.temperature,
-                seed=self.seed,
-                max_tokens=self.max_tokens,
+                temperature=settings["temperature"],
+                seed=settings["seed"],
+                max_tokens=settings["max_tokens"],
                 stream=False,
-                **({"stop": stop} if stop else {}),
             )
         except OpenAIError as e:
             raise ServerError(f"llama-server request failed: {e}") from e
         if not response.choices:
             raise ServerError("llama-server sent back no reply.")
-        choice = response.choices[0]
-        return choice.message.content or "", choice.finish_reason == "length"
+        choice, usage = response.choices[0], response.usage
+        return choice.message.content or "", {
+            "finish_reason": choice.finish_reason,  # "length" means the reply was cut off
+            "prompt_tokens": usage.prompt_tokens if usage else None,
+            "completion_tokens": usage.completion_tokens if usage else None,
+            "seconds": round(time.monotonic() - start, 3),
+        }
 
 
 def _result(message: AIMessage) -> ChatResult:
@@ -283,33 +362,20 @@ def _result(message: AIMessage) -> ChatResult:
 
 class CoderModel(Component):
     display_name = "Coder Model"
-    description = "Lets the Agent use tools with Qwen2.5-Coder 7B in llama-server."
+    description = ("Lets the Agent use tools with Qwen2.5-Coder 7B. "
+                   "Use start_run.py before each run.")
     icon = "Code"
     name = "CoderModel"
 
     inputs = [
+        StrInput(name="project_folder", display_name="Project Folder", value="",
+                 info="The capstone folder. The active run's file has all the other settings."),
         StrInput(name="server_url", display_name="Server URL",
                  value="http://127.0.0.1:8080/v1"),
-        StrInput(name="model_name", display_name="Model File",
-                 value="qwen2.5-coder-7b-instruct-q4_k_m.gguf",
-                 info="Must match the file name of the model in llama-server."),
-        FloatInput(name="temperature", display_name="Temperature", value=0.2),
-        IntInput(name="seed", display_name="Seed", value=42,
-                 info="Use 42 for development. Save 201 to 203 for the final evaluation."),
-        IntInput(name="max_tokens", display_name="Reply Limit (tokens)", value=1024),
-        IntInput(name="max_tries", display_name="Tries for a Valid Request", value=5,
-                 info="How many replies 7B can send each time the Agent needs its next action."),
     ]
     outputs = [
         Output(display_name="Language Model", name="model_output", method="build_model"),
     ]
 
     def build_model(self) -> LanguageModel:
-        return CoderChat(
-            server_url=self.server_url,
-            model_name=self.model_name,
-            temperature=self.temperature,
-            seed=self.seed,
-            max_tokens=self.max_tokens,
-            max_tries=self.max_tries,
-        )
+        return CoderChat(server_url=self.server_url, project_folder=self.project_folder)

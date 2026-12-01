@@ -1,107 +1,122 @@
-"""The board tools for one run of one task.
+"""The board tools for the active run.
 
-The MCP server offers these tools to the model. All code still goes through
-run_safely(), so it must pass the safety filter. The limits are kept here, so
-every program that connects to the server must follow them.
+The MCP server offers these tools. Each request needs the ID that Coder Model saved
+in the run file, and each ID can only run once. If Langflow sends a request again, it
+gets the saved result. The limits and results are in the run file, so a server
+restart can't change them.
+
+All code still goes through run_safely(), so it must pass the safety filter.
 """
 
-import threading
-from dataclasses import dataclass
+import time
 
-from harness import config, runner, safety
-from harness.loop import (BLOCKED, HARNESS_ERROR, PASS, SYNTAX, TIMEOUT, judge, run_safely,
-                          shorten)
+from harness import config, runfile, runner, safety
+from harness.loop import (BLOCKED, HARNESS_ERROR, PASS, SYNTAX, TIMEOUT, judge, run_details,
+                          run_safely, shorten)
+from harness.runfile import Run
+from harness.runlog import led_csv, output_text
 from harness.runner import RunResult
-from tasks.base import Task
+from tasks import TASKS
 from tasks.led import led_note
 
-# How a tool call can end. submit can also return any result from loop.py.
+# How a tool request can end. submit can also return any result from loop.py.
 FINISHED = "finished"  # run_on_board: the code finished, but it wasn't graded
 ERROR = "error"        # run_on_board: the code crashed
 INVALID = "invalid"    # the request had a bad value
-RUN_OVER = "run_over"  # the run had already ended
+
+# The server never runs these requests.
+REFUSED = runfile.REFUSED    # it isn't one of the active run's saved requests
+RUN_OVER = runfile.RUN_OVER  # the run had already ended
 
 BOARD_STUCK = "The board didn't answer after its reset. Press EN, then try again."
 
 
-@dataclass
-class ToolResult:
-    """What a tool call returns. The model can see every field."""
-    outcome: str
-    message: str
-    board_runs_left: int
-    submissions_left: int
-    run_over: bool  # the code passed, a limit was reached, or the harness had a problem
+def run_on_board(request_id: str, code: str, seconds: float) -> dict:
+    """Run test code and say what happened. This never uses the checker."""
+    return _use(request_id, "run_on_board", {"code": code, "seconds": seconds})
 
 
-class BoardTools:
-    def __init__(self, task: Task):
-        self._task = task  # chosen by the harness, never by the model
-        self._board_runs_left = config.MAX_BOARD_RUNS
-        self._submissions_left = config.MAX_ATTEMPTS
-        self._over = False
-        self._lock = threading.Lock()  # the board can only run one program at a time
+def submit(request_id: str, code: str) -> dict:
+    """Run the final code and grade it with the task's checker."""
+    return _use(request_id, "submit", {"code": code})
 
-    def run_on_board(self, code: str, seconds: float) -> ToolResult:
-        """Run test code and say what happened. This never uses the checker."""
-        with self._lock:
-            if refused := self._refuse(code):
-                return refused
-            if not 1 <= seconds <= config.MAX_RUN_SECONDS:
-                return self._result(INVALID, "seconds must be a number from 1 to "
-                                             f"{config.MAX_RUN_SECONDS}.")
-            checked, run = self._run(code, seconds)
-            if run is None:
-                outcome = SYNTAX if checked.status == safety.SYNTAX else BLOCKED
-                return self._result(outcome, checked.message)
-            if run.status == runner.HARNESS_ERROR or not run.board_ready:
-                return self._harness_error(run.error if run.status == runner.HARNESS_ERROR
-                                           else BOARD_STUCK)
-            outcome = {runner.OK: FINISHED, runner.ERROR: ERROR, runner.TIMEOUT: TIMEOUT}
-            return self._result(outcome[run.status], _describe(run, seconds))
 
-    def submit(self, code: str) -> ToolResult:
-        """Run the final code and grade it with the task's checker."""
-        with self._lock:
-            if refused := self._refuse(code):
-                return refused
-            checked, run = self._run(code, self._task.timeout)
-            outcome, feedback = judge(self._task, checked, run)
-            if outcome == HARNESS_ERROR:
-                return self._harness_error(feedback)
-            if run is not None and not run.board_ready and outcome != PASS:
-                return self._harness_error(BOARD_STUCK)
+def _use(request_id: str, tool: str, arguments: dict) -> dict:
+    # Other copies of the server wait here. If one of them is running this same
+    # request, its result is saved by the time this copy continues.
+    with runfile.hold("board"):
+        run = runfile.active_run()
+        if run is None:
+            return {"outcome": REFUSED, "message": "There's no active run."}
 
-            self._submissions_left -= 1
-            if outcome == PASS:
-                self._over = True
-            return self._result(outcome, feedback)
+        status, request = run.start_request(request_id, tool, arguments)
+        if status == runfile.FINISHED:
+            return request["result"]
+        if status == runfile.STARTED:
+            # We have the lock, so nothing is handling this request now. The first try
+            # stopped partway, and its code could still be running on the board.
+            runner.recover_board()
+            return run.finish_request(request_id, HARNESS_ERROR,
+                                      "The first try of this request never finished.")
+        if status == runfile.CHANGED:
+            return run.finish_request(request_id, HARNESS_ERROR,
+                                      "The request changed after it was saved.")
+        if status != runfile.SAVED:
+            return {"outcome": status, "message": "This request can't be used in the active run."}
 
-    def _refuse(self, code: str) -> ToolResult | None:
-        """Refuse a request that can't be used. Return None if it's fine."""
-        if self._over:
-            return self._result(RUN_OVER, "This run is over. No more tools can be used.")
-        if not code.strip():
-            return self._result(INVALID, "code is empty.")
-        return None
+        start = time.monotonic()
+        board = None
+        try:
+            outcome, message, board = _run(run, request)
+        except Exception as e:
+            # A mistake in our code isn't the model's fault.
+            outcome, message = HARNESS_ERROR, f"The harness had an error: {e!r}"
+        # A problem that isn't the model's fault doesn't use a submission. Neither does
+        # empty code.
+        submitted = tool == "submit" and outcome not in (HARNESS_ERROR, INVALID)
+        return run.finish_request(
+            request_id, outcome, shorten(message),
+            board_runs=int(board is not None),  # blocked code never reaches the board
+            submissions=int(submitted),
+            seconds=time.monotonic() - start,
+            details=run_details(board),
+        )
 
-    def _run(self, code: str, seconds: float):
-        checked, run = run_safely(code, seconds, self._task.watch_led)
-        if run is not None:  # blocked code never reaches the board, so it isn't counted
-            self._board_runs_left -= 1
-        return checked, run
 
-    def _harness_error(self, message: str) -> ToolResult:
-        # Not the model's fault, so this doesn't use a submission.
-        self._over = True
-        return self._result(HARNESS_ERROR, message)
+def _run(run: Run, request: dict) -> tuple[str, str, RunResult | None]:
+    """Do what a request asks. Return its outcome, a message, and the board run."""
+    task = TASKS[run.read()["task"]]  # chosen by the harness, never by the model
+    is_submit = request["tool"] == "submit"
+    code = request["arguments"]["code"]
+    seconds = task.timeout if is_submit else request["arguments"]["seconds"]
+    if not code.strip():
+        return INVALID, "code is empty.", None
+    if not is_submit and not 1 <= seconds <= config.MAX_RUN_SECONDS:
+        return (INVALID, f"seconds must be a number from 1 to {config.MAX_RUN_SECONDS}.",
+                None)
 
-    def _result(self, outcome: str, message: str) -> ToolResult:
-        # submit needs a board run, so the run is over when either limit reaches 0.
-        if self._board_runs_left == 0 or self._submissions_left == 0:
-            self._over = True
-        return ToolResult(outcome, shorten(message), self._board_runs_left,
-                          self._submissions_left, self._over)
+    run.save(request["number"], "code.py", code)
+    checked, board = run_safely(code, seconds, task.watch_led)
+    if board is not None:
+        run.save(request["number"], "output.txt", output_text(board.lines))
+        if task.watch_led:
+            run.save(request["number"], "led.csv", led_csv(board.led))
+
+    if is_submit:
+        outcome, message = judge(task, checked, board)
+        # A pass still counts if the board gets stuck afterward.
+        if board is not None and not board.board_ready and outcome not in (PASS, HARNESS_ERROR):
+            outcome, message = HARNESS_ERROR, BOARD_STUCK
+        return outcome, message, board
+
+    if board is None:
+        return (SYNTAX if checked.status == safety.SYNTAX else BLOCKED), checked.message, None
+    if board.status == runner.HARNESS_ERROR:
+        return HARNESS_ERROR, board.error, board
+    if not board.board_ready:
+        return HARNESS_ERROR, BOARD_STUCK, board
+    outcome = {runner.OK: FINISHED, runner.ERROR: ERROR, runner.TIMEOUT: TIMEOUT}[board.status]
+    return outcome, _describe(board, seconds), board
 
 
 def _describe(run: RunResult, seconds: float) -> str:

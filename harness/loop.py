@@ -13,7 +13,7 @@ from pathlib import Path
 from harness import config, runner, safety, wrapper
 from harness.format_check import FORMAT_ERROR, extract_code
 from harness.llm import Model, ModelError
-from harness.runlog import RunLog
+from harness.runlog import RunLog, led_csv, output_text
 from harness.runner import RunResult
 from harness.safety import SafetyResult
 from tasks.base import Task
@@ -162,12 +162,11 @@ def _run_attempts(task: Task, model: Model, log: RunLog,
             log.save(f"{folder}/code.py", code)
             checked, run = run_safely(code, task.timeout, task.watch_led)
             if run is not None:
-                output = "".join(f"[{line.t:6.2f} s] {line.text}\n" for line in run.lines)
+                output = output_text(run.lines)
                 log.save(f"{folder}/output.txt", output)
                 show(f"--- Board output ---\n{output or '(none)'}")
                 if task.watch_led:
-                    readings = "".join(f"{r.ms},{r.value}\n" for r in run.led)
-                    log.save(f"{folder}/led.csv", "ms,led\n" + readings)
+                    log.save(f"{folder}/led.csv", led_csv(run.led))
                     show(f"--- LED pin (# = on, . = off, one reading every "
                          f"{config.SPY_EVERY_MS} ms) ---\n{draw(run.led) or '(no readings)'}")
             outcome, feedback = judge(task, checked, run)
@@ -179,7 +178,7 @@ def _run_attempts(task: Task, model: Model, log: RunLog,
             "reply": {"finish_reason": reply.finish_reason,
                       "prompt_tokens": reply.prompt_tokens,
                       "completion_tokens": reply.completion_tokens},
-            "run": _run_details(run),
+            "run": run_details(run),
         })
         show(f"--- Result: {outcome} ---\n{feedback}")
 
@@ -202,7 +201,7 @@ def _run_attempts(task: Task, model: Model, log: RunLog,
     return TaskResult(FAILED, outcomes)
 
 
-def _run_details(run: RunResult | None) -> dict | None:
+def run_details(run: RunResult | None) -> dict | None:
     if run is None:
         return None
     details = asdict(run)

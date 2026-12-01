@@ -1,57 +1,56 @@
-"""The MCP server. It offers the board tools for one task over stdio.
+"""The MCP server. It offers the board tools for the active run over stdio.
 
-The harness starts it and chooses the task. For example, this starts task 2:
+Langflow starts it, and it doesn't need any options:
 
-    esp-venv/bin/python mcp_server.py 2
+    esp-venv/bin/python mcp_server.py
+
+It checks which run is active for every request, so it doesn't need to restart
+between runs. Use start_run.py to start a run.
 
 Don't print anything here. Standard output only carries MCP messages.
 """
 
-import argparse
 import signal
 import sys
-from dataclasses import asdict
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
-from harness.tools import BoardTools
-from tasks import TASKS
+from harness import tools
+
+# The Agent sees each tool's name, inputs, and description. Coder Model adds
+# request_id itself and never shows it to 7B.
+server = FastMCP("esp32-board", log_level="WARNING")
 
 
-def make_server(tools: BoardTools) -> FastMCP:
-    # The model sees each tool's name, inputs, and description.
-    server = FastMCP("esp32-board", log_level="WARNING")
+@server.tool()
+def run_on_board(request_id: str, code: str, seconds: float) -> dict[str, Any]:
+    """Run MicroPython test code on the ESP32 for 1 to 15 seconds.
 
-    @server.tool()
-    def run_on_board(code: str, seconds: float) -> dict[str, Any]:
-        """Run MicroPython test code on the ESP32 for 1 to 15 seconds.
+    Returns what the code printed, any error, and what the LED did if the
+    task uses the LED. This doesn't grade the code.
+    """
+    return tools.run_on_board(request_id, code, seconds)
 
-        Returns what the code printed, any error, and what the LED did if the
-        task uses the LED. This doesn't grade the code.
-        """
-        return asdict(tools.run_on_board(code, seconds))
 
-    @server.tool()
-    def submit(code: str) -> dict[str, Any]:
-        """Run the final MicroPython code on the ESP32 and grade it.
+@server.tool()
+def submit(request_id: str, code: str) -> dict[str, Any]:
+    """Run the final MicroPython code on the ESP32 and grade it.
 
-        Returns pass, or feedback about what happened. Send the whole program.
-        """
-        return asdict(tools.submit(code))
-
-    return server
+    Returns pass, or feedback about what happened. Send the whole program.
+    """
+    return tools.submit(request_id, code)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Start the MCP server for one task.")
-    parser.add_argument("task", type=int, choices=sorted(TASKS), help="task number")
-    task = TASKS[parser.parse_args().task]
+    if len(sys.argv) > 1:
+        # Older settings chose a task here. Stop so nobody thinks that still works.
+        sys.exit("mcp_server.py doesn't use options now. Use start_run.py to choose a task.")
 
-    # If the harness stops the server during a run, this lets the runner reset
+    # If Langflow stops the server during a board run, this lets the runner reset
     # the board instead of leaving the code running.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
-    make_server(BoardTools(task)).run(transport="stdio")
+    server.run(transport="stdio")
 
 
 if __name__ == "__main__":

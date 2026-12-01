@@ -1,0 +1,22 @@
+{
+  "outcome": "finished",
+  "message": "Output:\nhello",
+  "tool_requests_left": 13,
+  "board_runs_left": 9,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 0.645,
+  "run": {
+    "status": "ok",
+    "lines": [
+      {
+        "t": 0.030078875017352402,
+        "text": "hello"
+      }
+    ],
+    "error": "",
+    "duration": 0.1290105419466272,
+    "recovery": "soft_reset",
+    "led_problem": ""
+  }
+}

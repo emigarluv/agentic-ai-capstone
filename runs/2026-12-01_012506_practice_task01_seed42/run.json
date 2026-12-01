@@ -1,0 +1,94 @@
+{
+  "started": "2026-12-01T01:25:06",
+  "kind": "practice",
+  "task": 1,
+  "name": "hello",
+  "prompt": "Print \"hello\" 5 times, 1 second apart.",
+  "timeout": 10,
+  "model": "prepared-replies",
+  "seed": 42,
+  "temperature": 0.2,
+  "max_tokens": 1024,
+  "limits": {
+    "tool_requests": 15,
+    "board_runs": 10,
+    "submissions": 5
+  },
+  "used": {
+    "tool_requests": 4,
+    "board_runs": 2,
+    "submissions": 2
+  },
+  "prompts": 4,
+  "result": "passed",
+  "ended_by": "pass",
+  "error": "",
+  "requests": [
+    {
+      "number": 1,
+      "id": null,
+      "status": "invalid",
+      "problem": "There's no tool request in your reply.",
+      "model_seconds": 0.002
+    },
+    {
+      "number": 2,
+      "id": "call_31e82a5b21b144bf824c6946e61d087a",
+      "status": "finished",
+      "tool": "run_on_board",
+      "arguments": {
+        "code": "print('hello')",
+        "seconds": 5
+      },
+      "model_seconds": 0.002,
+      "result": {
+        "outcome": "finished",
+        "message": "Output:\nhello",
+        "tool_requests_left": 13,
+        "board_runs_left": 9,
+        "submissions_left": 5,
+        "run_over": false
+      },
+      "tool_seconds": 0.645
+    },
+    {
+      "number": 3,
+      "id": "call_56784a8c1b8449fa9d923fda1337e8ad",
+      "status": "finished",
+      "tool": "submit",
+      "arguments": {
+        "code": "import os"
+      },
+      "model_seconds": 0.002,
+      "result": {
+        "outcome": "blocked",
+        "message": "BLOCKED line 1: module 'os' is not allowed. Allowed modules: binascii, gc, hashlib, machine, math, micropython, network, random, time.",
+        "tool_requests_left": 12,
+        "board_runs_left": 9,
+        "submissions_left": 4,
+        "run_over": false
+      },
+      "tool_seconds": 0.001
+    },
+    {
+      "number": 4,
+      "id": "call_f70b56d9bfee434b95a6361fdb08e2d6",
+      "status": "finished",
+      "tool": "submit",
+      "arguments": {
+        "code": "import time\n\nfor i in range(5):\n    print(\"hello\")\n    time.sleep(1)\n"
+      },
+      "model_seconds": 0.002,
+      "result": {
+        "outcome": "pass",
+        "message": "PASS",
+        "tool_requests_left": 11,
+        "board_runs_left": 8,
+        "submissions_left": 3,
+        "run_over": true
+      },
+      "tool_seconds": 5.766
+    }
+  ],
+  "ended": "2026-12-01T01:27:06"
+}
