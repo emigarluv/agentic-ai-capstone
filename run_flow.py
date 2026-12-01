@@ -41,6 +41,8 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=config.DEFAULT_SEED)
     parser.add_argument("--prepared", action="store_true",
                         help="practice with prepared replies instead of 7B")
+    parser.add_argument("--no-recovery", action="store_true",
+                        help="turn off stuck recovery")
     args = parser.parse_args()
 
     # Check everything before creating the run, so a setup problem can't use one up.
@@ -56,13 +58,15 @@ def main() -> int:
 
     model = config.PRACTICE_MODEL if args.prepared else config.MODEL_FILE
     try:
-        run = runfile.create_run(TASKS[args.task], args.seed, model, reset_board)
+        run = runfile.create_run(TASKS[args.task], args.seed, model, reset_board,
+                                 recovery=not args.no_recovery)
     except Busy:
         print("A run is still going. Wait for it to finish, then try again.")
         return 2
     info = run.read()
     print(f"Task {info['task']}: {info['prompt']}")
-    print(f"Model: {info['model']}  Seed: {info['seed']}\n")
+    print(f"Model: {info['model']}  Seed: {info['seed']}  "
+          f"Recovery: {'on' if info['recovery'] else 'off'}\n")
 
     try:
         error = run_lfx(flow, run)
@@ -115,12 +119,14 @@ def show_progress(run: Run, shown: dict[int, str]) -> None:
         if status == runfile.STARTED or shown.get(number) == status:
             continue
         shown[number] = status
+        rule = f" (recovery rule {request['rule']})" if request.get("rule") else ""
         if status == runfile.INVALID:
-            print(f"[{number}] invalid reply: {request['problem']}", flush=True)
+            print(f"[{number}] invalid reply: {request['problem']}{rule}", flush=True)
         elif status == runfile.SAVED:
             print(f"[{number}] {request['tool']}...", flush=True)
         else:
-            print(f"[{number}] {request['tool']}: {request['result']['outcome']}", flush=True)
+            print(f"[{number}] {request['tool']}: {request['result']['outcome']}{rule}",
+                  flush=True)
 
 
 def stop(process: subprocess.Popen) -> None:

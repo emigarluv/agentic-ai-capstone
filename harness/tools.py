@@ -66,8 +66,15 @@ def _use(request_id: str, tool: str, arguments: dict) -> dict:
 
         start = time.monotonic()
         board = None
+        copy = run.find_failed_copy(request)
         try:
-            outcome, message, board = _run(run, request)
+            if copy:  # stuck recovery, rule 1
+                run.save(request["number"], "code.py", request["arguments"]["code"])
+                outcome = copy["result"]["outcome"]
+                message = (f"This is a repeat of request {copy['number']}, which failed. "
+                           f"It didn't run again.\n{copy['result']['message']}")
+            else:
+                outcome, message, board = _run(run, request)
         except Exception as e:
             # A mistake in our code isn't the model's fault.
             outcome, message = HARNESS_ERROR, f"The harness had an error: {e!r}"
@@ -80,6 +87,7 @@ def _use(request_id: str, tool: str, arguments: dict) -> dict:
             submissions=int(submitted),
             seconds=time.monotonic() - start,
             details=run_details(board),
+            repeat_of=copy["number"] if copy else None,
         )
 
 

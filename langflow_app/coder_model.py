@@ -8,7 +8,8 @@ It never runs a tool and can't use the board. The MCP server does that.
 
 It works on the active run, which start_run.py creates. The run file has the task,
 model settings, and limits. Coder Model saves every prompt and reply there. When the
-run ends, it stops asking 7B.
+run ends, it stops asking 7B. If 7B gets stuck, Coder Model uses rules 2 and 3 in
+harness/runfile.py.
 
 Langflow saves its own copy of this file. After changing it, update the component in
 Langflow too. If harness/runfile.py, runlog.py, or config.py changes, restart Langflow.
@@ -296,21 +297,29 @@ class CoderChat(BaseChatModel):
                     timeout=TIMEOUT, max_retries=0) as client:
             self._check_model(client, settings)
             while not (final := run.final_message()):
+                temperature = run.next_temperature()
                 number = run.save_prompt(chat)
-                reply, details = self._ask(client, chat, settings)
+                reply, details = self._ask(client, chat, settings, temperature)
+                cut_off = details["finish_reason"] == "length"
                 try:
-                    if details["finish_reason"] == "length":
+                    if cut_off:
                         raise RequestError("Your reply was too long, so it was cut off.")
                     if not reply.strip():
                         raise RequestError("Your reply was empty.")
                     name, arguments = read_request(reply, self.tools)
                 except RequestError as e:
-                    run.save_invalid_reply(number, reply, details, str(e), is_submission(reply))
-                    chat += [
-                        {"role": "assistant", "content": reply},
-                        {"role": "user",
-                         "content": f"Your reply wasn't used. {e}\n\n{HOW_TO_ASK}"},
-                    ]
+                    problem, rule = str(e), None
+                    if settings.get("recovery"):
+                        repeated = run.repeats_invalid_reply(reply)
+                        rule = 2 if cut_off or repeated else None
+                        if repeated:
+                            problem += " You already sent this exact reply."
+                    run.save_invalid_reply(number, reply, details, problem,
+                                           is_submission(reply), rule)
+                    if not rule:  # rule 2 leaves the reply out, so 7B is less likely to copy it
+                        chat.append({"role": "assistant", "content": reply})
+                    chat.append({"role": "user",
+                                 "content": f"Your reply wasn't used. {problem}\n\n{HOW_TO_ASK}"})
                 else:
                     # Save the request first. The server refuses any request that isn't saved.
                     request_id = run.save_valid_reply(number, reply, details, name, arguments)
@@ -337,14 +346,15 @@ class CoderChat(BaseChatModel):
                               f"{settings['context_size']}. Start llama-server with "
                               f"-c {settings['context_size']}.")
 
-    def _ask(self, client: OpenAI, chat: list[dict], settings: dict) -> tuple[str, dict]:
+    def _ask(self, client: OpenAI, chat: list[dict], settings: dict,
+             temperature: float) -> tuple[str, dict]:
         """Return 7B's reply and details about it."""
         start = time.monotonic()
         try:
             response = client.chat.completions.create(
                 model=settings["model"],
                 messages=chat,
-                temperature=settings["temperature"],
+                temperature=temperature,
                 seed=settings["seed"],
                 max_tokens=settings["max_tokens"],
                 stream=False,
@@ -356,6 +366,7 @@ class CoderChat(BaseChatModel):
         choice, usage = response.choices[0], response.usage
         return choice.message.content or "", {
             "finish_reason": choice.finish_reason,  # "length" means the reply was cut off
+            "temperature": temperature,
             "prompt_tokens": usage.prompt_tokens if usage else None,
             "completion_tokens": usage.completion_tokens if usage else None,
             "seconds": round(time.monotonic() - start, 3),

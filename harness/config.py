@@ -41,6 +41,7 @@ MODEL_URL = os.environ.get("MODEL_URL", "http://localhost:8080/v1")
 CONTEXT_SIZE = 32768
 MODEL_TIMEOUT = 120  # seconds to wait for one reply
 TEMPERATURE = 0.2
+RECOVERY_TEMPERATURE = 0.7  # used for one reply when the agent is still stuck
 MAX_TOKENS = 1024    # longest reply allowed, so a rambling model can't run forever
 DEFAULT_SEED = 42
 

@@ -19,6 +19,17 @@ the server or start another copy. They all use this file, so the limits never re
             led.csv      the pin spy's LED readings, if the task uses the spy
             result.json  what the tool returned, and details of the board run
 
+Stuck recovery helps when the model keeps repeating itself. It never gives hints.
+
+    Rule 1: if a request that failed is sent again, the server returns the saved
+            result and says it's a repeat. The code doesn't run again.
+    Rule 2: if a reply is cut off, or is a copy of an earlier invalid reply, Coder
+            Model leaves it out of the next prompt.
+    Rule 3: if two replies in a row use rule 1 or 2, the next one uses a higher
+            temperature. Then the normal temperature is used again.
+
+Each request saves the rule it used and its temperature. The limits stay the same.
+
 Coder Model also uses this file inside Langflow, which doesn't have the board
 packages. Only import Python's own modules, config, and runlog here.
 """
@@ -80,7 +91,8 @@ def hold(name: str, wait: bool = True):
 
 # --- Starting and closing runs ---
 
-def create_run(task, seed: int, model: str, reset_board: Callable[[], object]) -> "Run":
+def create_run(task, seed: int, model: str, reset_board: Callable[[], object],
+               recovery: bool = True) -> "Run":
     """Start a new run and make it the active one. Every run starts this way.
 
     If the last run never ended, this closes it first. Raises Busy if it's still going.
@@ -101,6 +113,8 @@ def create_run(task, seed: int, model: str, reset_board: Callable[[], object]) -
             "model": model,
             "seed": seed,
             "temperature": config.TEMPERATURE,
+            "recovery": recovery,
+            "recovery_temperature": config.RECOVERY_TEMPERATURE,
             "max_tokens": config.MAX_TOKENS,
             "context_size": config.CONTEXT_SIZE,
             "limits": {"tool_requests": config.MAX_TOOL_REQUESTS,
@@ -214,6 +228,23 @@ class Run:
         if valid and valid[-1]["status"] != FINISHED:
             self.stop("The last request has no saved result from the MCP server.")
 
+    def next_temperature(self) -> float:
+        """Rule 3: return the temperature for the next reply."""
+        data = self.read()
+        last_two = data["requests"][-2:]
+        if (data.get("recovery") and len(last_two) == 2
+                and all(request.get("rule") for request in last_two)
+                and last_two[-1]["temperature"] == data["temperature"]):
+            return data["recovery_temperature"]
+        return data["temperature"]
+
+    def repeats_invalid_reply(self, reply: str) -> bool:
+        """Say whether this is a copy of an earlier invalid reply."""
+        new = reply.encode("utf-8", errors="replace")  # how replies are saved
+        return any(
+            (self.folder / f"request_{r['number']:02d}" / "reply.txt").read_bytes() == new
+            for r in self.read()["requests"] if r["status"] == INVALID)
+
     def save_prompt(self, chat: list[dict]) -> int:
         """Save what the model is about to be sent. Return the request's number."""
         with self.change() as data:
@@ -231,10 +262,12 @@ class Run:
         return request_id
 
     def save_invalid_reply(self, number: int, reply: str, details: dict,
-                           problem: str, is_submission: bool) -> None:
+                           problem: str, is_submission: bool,
+                           rule: int | None = None) -> None:
         """Save and count a reply that can't be used. This can end the run."""
-        self._save_reply(number, reply, {"valid": False, "problem": problem, **details},
-                         {"id": None, "status": INVALID, "problem": problem},
+        self._save_reply(number, reply,
+                         {"valid": False, "problem": problem, "rule": rule, **details},
+                         {"id": None, "status": INVALID, "problem": problem, "rule": rule},
                          submissions=int(is_submission))
 
     def _save_reply(self, number: int, reply: str, details: dict, request: dict,
@@ -243,7 +276,8 @@ class Run:
             self.save(number, "reply.txt", reply)
             self.save(number, "model.json", details)
             data["requests"].append({"number": number, **request,
-                                     "model_seconds": details["seconds"]})
+                                     "model_seconds": details["seconds"],
+                                     "temperature": details.get("temperature")})
             data["used"]["tool_requests"] += 1
             data["used"]["submissions"] += submissions
             if request["status"] == INVALID:
@@ -271,9 +305,21 @@ class Run:
                 request["status"] = STARTED
             return status, dict(request)
 
+    def find_failed_copy(self, request: dict) -> dict | None:
+        """Rule 1: return the first failed request with the same tool and inputs."""
+        data = self.read()
+        if not data.get("recovery"):
+            return None
+        same = (r for r in data["requests"]
+                if r["status"] == FINISHED and r["number"] < request["number"]
+                and (r["tool"], r["arguments"]) == (request["tool"], request["arguments"]))
+        # "finished" only means the code ran, so it's fine to run it again.
+        return next((r for r in same if r["result"]["outcome"] not in ("pass", "finished")),
+                    None)
+
     def finish_request(self, request_id: str, outcome: str, message: str, *,
                        board_runs: int = 0, submissions: int = 0, seconds: float = 0.0,
-                       details: dict | None = None) -> dict:
+                       details: dict | None = None, repeat_of: int | None = None) -> dict:
         """Count and save a request's result. If it's sent again, it gets this result."""
         with self.change() as data:
             request = _find(data, request_id)
@@ -290,9 +336,11 @@ class Run:
             for name, limit in data["limits"].items():
                 result[f"{name}_left"] = max(0, limit - data["used"][name])
             result["run_over"] = data["result"] != RUNNING
-            request.update(status=FINISHED, result=result, tool_seconds=round(seconds, 3))
+            request.update(status=FINISHED, result=result, tool_seconds=round(seconds, 3),
+                           rule=1 if repeat_of else None, repeat_of=repeat_of)
             self.save(request["number"], "result.json",
-                      {**result, "seconds": round(seconds, 3), "run": details})
+                      {**result, "seconds": round(seconds, 3), "run": details,
+                       "rule": request["rule"], "repeat_of": repeat_of})
         return result
 
 

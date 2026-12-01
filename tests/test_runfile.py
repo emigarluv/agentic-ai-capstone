@@ -189,6 +189,25 @@ class LimitTest(RunTest):
         self.assertEqual(self.ended(), ("passed", "pass"))
 
 
+class RecoveryTest(RunTest):
+    """Stuck recovery, rule 3."""
+
+    def temperatures(self, rules, recovery=True):
+        self.start(recovery=recovery)
+        used = []
+        for rule in rules:
+            used.append(self.run_file.next_temperature())
+            self.run_file.save_invalid_reply(
+                self.run_file.save_prompt([]), "x", {"seconds": 0, "temperature": used[-1]},
+                "a problem", False, rule)
+        return used
+
+    def test_uses_the_higher_temperature_for_one_reply_at_a_time(self):
+        self.assertEqual(self.temperatures([None, 2, 2, 2, 2, 2, None, 2, None]),
+                         [0.2, 0.2, 0.2, 0.7, 0.2, 0.7, 0.2, 0.2, 0.2])
+        self.assertEqual(self.temperatures([2] * 5, recovery=False), [0.2] * 5)
+
+
 class SeparateProgramsTest(RunTest):
     def test_no_counts_are_lost_when_programs_save_at_the_same_time(self):
         self.start()

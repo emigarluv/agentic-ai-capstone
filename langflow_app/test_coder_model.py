@@ -358,6 +358,32 @@ class CoderChatTest(ServerTest):
         self.assertEqual(self.server.requests, [])
 
 
+class RecoveryTest(ServerTest):
+    """Stuck recovery, rules 2 and 3."""
+
+    def test_leaves_out_stuck_replies_and_changes_the_temperature(self):
+        self.ask("same", "same", ("long", "length"), RUN)
+        sent = self.server.requests
+        self.assertEqual([r["temperature"] for r in sent], [0.2, 0.2, 0.2, 0.7])
+        # Only the first reply stays in the prompt. 7B still learns what was wrong.
+        last = sent[3]["messages"]
+        self.assertEqual([m["content"] for m in last if m["role"] == "assistant"], ["same"])
+        self.assertIn("You already sent this exact reply.", last[-2]["content"])
+        self.assertIn("too long", last[-1]["content"])
+        saved = self.run_file.read()["requests"]
+        self.assertEqual([r.get("rule") for r in saved], [None, 2, 2, None])
+        self.assertEqual(self.read(2, "reply.txt"), "same")
+
+    def test_recovery_can_be_turned_off(self):
+        self.start(recovery=False)
+        self.ask("same", "same", ("long", "length"), RUN)
+        sent = self.server.requests
+        self.assertEqual({r["temperature"] for r in sent}, {0.2})
+        self.assertEqual([m["content"] for m in sent[3]["messages"] if m["role"] == "assistant"],
+                         ["same", "same", "long"])
+        self.assertNotIn("already sent", json.dumps(sent))
+
+
 class StopTest(ServerTest):
     """Problems that aren't 7B's fault."""
 

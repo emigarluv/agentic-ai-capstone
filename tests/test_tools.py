@@ -112,7 +112,7 @@ class SubmitTest(ToolsTest):
         self.assertEqual(self.left(result), (14, 9, 4, False))
         self.assertEqual(self.board.call_args.args[1], TASKS[1].timeout)
 
-        result = self.submit()
+        result = self.submit(CODE + "  # fixed")
         self.assertEqual((result["outcome"], result["message"]), (loop.PASS, "PASS"))
         self.assertEqual(self.left(result), (13, 8, 3, True))
         self.assertEqual(self.run_file.final_message(), "Run over: passed on submission 2.")
@@ -239,6 +239,40 @@ class RequestTest(ToolsTest):
         self.recover_board.assert_called_once()  # in case its code was still running
         self.assertEqual(self.send("submit", code=CODE), result)
         self.recover_board.assert_called_once()
+
+
+class RecoveryTest(ToolsTest):
+    """Stuck recovery, rule 1."""
+
+    def test_a_failed_request_does_not_run_again(self):
+        self.board.side_effect = lambda program, seconds: board_run(gap=0)
+        first = self.submit()
+        for number in (2, 3):
+            again = self.submit()
+            self.assertEqual(again["outcome"], first["outcome"])
+            self.assertEqual(again["message"], "This is a repeat of request 1, which failed. "
+                                               f"It didn't run again.\n{first['message']}")
+            self.assertEqual(self.left(again), (15 - number, 9, 5 - number, False))
+        self.assertEqual(self.board.call_count, 1)
+        saved = self.run_file.read()["requests"]
+        self.assertEqual([(r["rule"], r["repeat_of"]) for r in saved],
+                         [(None, None), (1, 1), (1, 1)])
+
+    def test_only_exact_copies_of_failed_requests_are_repeats(self):
+        self.run_on_board()  # the code ran, so it's fine to run it again
+        self.run_on_board()
+        self.board.side_effect = lambda program, seconds: board_run(runner.ERROR)
+        self.run_on_board("x", 5)
+        self.run_on_board("x", 6)
+        self.run_on_board("y", 5)
+        self.submit("x")
+        self.assertEqual(self.board.call_count, 6)
+
+    def test_recovery_can_be_turned_off(self):
+        self.start(TASKS[1], recovery=False)
+        self.board.side_effect = lambda program, seconds: board_run(gap=0)
+        self.assertEqual(self.submit()["message"], self.submit()["message"])
+        self.assertEqual(self.board.call_count, 2)
 
 
 class SystemProblemTest(ToolsTest):

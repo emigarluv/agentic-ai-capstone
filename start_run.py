@@ -28,6 +28,8 @@ def main() -> int:
     parser.add_argument("--seed", type=int, default=config.DEFAULT_SEED)
     parser.add_argument("--prepared", action="store_true",
                         help="practice with prepared replies instead of 7B")
+    parser.add_argument("--no-recovery", action="store_true",
+                        help="turn off stuck recovery")
     args = parser.parse_args()
 
     last = runfile.active_run()
@@ -35,7 +37,7 @@ def main() -> int:
     try:
         run = runfile.create_run(TASKS[args.task], args.seed,
                                  config.PRACTICE_MODEL if args.prepared else config.MODEL_FILE,
-                                 reset_board)
+                                 reset_board, recovery=not args.no_recovery)
     except runfile.Busy:
         print("A run is still going. Wait for it to finish, or stop it in Langflow. "
               "Then try again.")
