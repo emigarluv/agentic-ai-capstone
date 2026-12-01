@@ -45,6 +45,12 @@ class LedReading:
 
 
 @dataclass
+class ScreenReading:
+    ms: int            # milliseconds since the spy started, timed on the board
+    texts: list[list]  # the text the screen should show, such as ["HELLO", x, y]
+
+
+@dataclass
 class RunResult:
     status: str
     lines: list[OutputLine] = field(default_factory=list)
@@ -55,6 +61,10 @@ class RunResult:
     # Filled in by wrapper.py after the run, if the pin spy was used.
     led: list[LedReading] = field(default_factory=list)
     led_problem: str = ""  # why the readings can't be trusted
+
+    # Filled in the same way, if the screen spy was used.
+    screens: list[ScreenReading] = field(default_factory=list)
+    screen_problem: str = ""
 
     @property
     def board_ready(self) -> bool:
