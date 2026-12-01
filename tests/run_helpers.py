@@ -23,8 +23,8 @@ class RunTest(unittest.TestCase):
         self.addCleanup(change.stop)
         self.reset_board = Mock()
 
-    def start(self, task=TASK, model=config.MODEL_FILE, recovery=True):
-        self.run_file = runfile.create_run(task, 42, model, self.reset_board, recovery)
+    def start(self, task=TASK, model=config.MODEL_FILE, recovery=True, setup="A"):
+        self.run_file = runfile.create_run(task, 42, model, self.reset_board, recovery, setup)
         return self.run_file
 
     def save(self, tool, **arguments):

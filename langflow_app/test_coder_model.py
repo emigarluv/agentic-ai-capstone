@@ -424,6 +424,12 @@ class StopTest(ServerTest):
             self.assertEqual(self.ended()[0], "running")  # you can load it and try again
         self.assertEqual(self.server.requests, [])
 
+    def test_a_run_needs_all_of_its_tools(self):
+        self.start(setup="D")
+        with self.assertRaises(SetupError):  # only two tools are connected
+            self.ask(RUN)
+        self.assertEqual((self.server.requests, self.ended()[0]), ([], "running"))
+
     def test_a_run_needs_the_right_context_size(self):
         for meta in ({"n_ctx": 8192}, {}, None):
             self.server.meta = meta
@@ -532,6 +538,15 @@ class LangflowTest(ServerTest):
             names = {p.name for p in (self.run_file.folder / f"request_{number:02d}").iterdir()}
             self.assertEqual(names, {"prompt.json", "reply.txt", "model.json"}
                              | (set() if number == 1 else {"code.py", "result.json"}))
+
+    def test_7b_only_sees_the_tools_in_its_setup(self):
+        for setup, tools in config.SETUPS.items():
+            self.start(setup=setup)
+            self.server.requests.clear()
+            self.run_agent(*["not a request"] * 15)
+            system = self.server.requests[0]["messages"][0]["content"]
+            found = [name for name in config.SETUPS["D"] if f'{{"name": "{name}"' in system]
+            self.assertEqual(found, tools)
 
     def test_our_limit_ends_the_run_before_langflows_limits(self):
         test_run = request(code="import os", seconds=5)

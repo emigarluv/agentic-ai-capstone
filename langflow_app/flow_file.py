@@ -116,7 +116,8 @@ def check(flow: dict) -> None:
     saved = (blocks["MCPTools"].get("tools_metadata") or {}).get("value") or []
     if saved:
         expected = {tool.__name__: inspect.cleandoc(tool.__doc__)
-                    for tool in (mcp_server.run_on_board, mcp_server.submit)}
+                    for tool in (mcp_server.run_on_board, mcp_server.submit,
+                                 mcp_server.search_docs, mcp_server.load_skill)}
         found = {tool["name"]: inspect.cleandoc(tool["description"]) for tool in saved
                  if tool.get("status", True)}
         if found != expected:

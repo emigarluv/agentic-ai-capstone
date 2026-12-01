@@ -30,6 +30,8 @@ def main() -> int:
                         help="practice with prepared replies instead of 7B")
     parser.add_argument("--no-recovery", action="store_true",
                         help="turn off stuck recovery")
+    parser.add_argument("--setup", choices=sorted(config.SETUPS), default=config.DEFAULT_SETUP,
+                        help="the tools the agent can use")
     args = parser.parse_args()
 
     last = runfile.active_run()
@@ -37,7 +39,8 @@ def main() -> int:
     try:
         run = runfile.create_run(TASKS[args.task], args.seed,
                                  config.PRACTICE_MODEL if args.prepared else config.MODEL_FILE,
-                                 reset_board, recovery=not args.no_recovery)
+                                 reset_board, recovery=not args.no_recovery,
+                                 setup=args.setup)
     except runfile.Busy:
         print("A run is still going. Wait for it to finish, or stop it in Langflow. "
               "Then try again.")

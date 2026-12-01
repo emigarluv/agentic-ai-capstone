@@ -291,7 +291,12 @@ class CoderChat(BaseChatModel):
         Every reply uses a tool request, so this can't go on forever.
         """
         settings = run.read()
-        chat = write_conversation(messages, self.tools)
+        # 7B only learns about the tools in this run's setup. The server blocks the others.
+        tools = [tool for tool in self.tools if tool["name"] in settings["tools"]]
+        if len(tools) != len(settings["tools"]):
+            raise SetupError("MCP Tools is missing some of this run's tools. Click its "
+                             "refresh button.")
+        chat = write_conversation(messages, tools)
 
         with OpenAI(base_url=self.server_url, api_key="not-needed",
                     timeout=TIMEOUT, max_retries=0) as client:
@@ -306,7 +311,7 @@ class CoderChat(BaseChatModel):
                         raise RequestError("Your reply was too long, so it was cut off.")
                     if not reply.strip():
                         raise RequestError("Your reply was empty.")
-                    name, arguments = read_request(reply, self.tools)
+                    name, arguments = read_request(reply, tools)
                 except RequestError as e:
                     problem, rule = str(e), None
                     if settings.get("recovery"):

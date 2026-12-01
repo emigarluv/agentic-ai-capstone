@@ -49,6 +49,16 @@ MAX_ATTEMPTS = 5        # also how many times the tool agent can use submit
 MAX_TOOL_REQUESTS = 15  # for the tool agent. This includes invalid requests.
 MAX_BOARD_RUNS = 10     # for the tool agent. This includes runs by submit.
 MAX_RUN_SECONDS = 15    # longest time for run_on_board
+
+# The tools the agent can use in each setup.
+SETUPS = {
+    "A": ["run_on_board", "submit"],
+    "B": ["run_on_board", "submit", "search_docs"],
+    "C": ["run_on_board", "submit", "load_skill"],
+    "D": ["run_on_board", "submit", "search_docs", "load_skill"],
+}
+DEFAULT_SETUP = "A"
+
 # Tests set ESP32_RUNS_DIR so they don't change the real runs.
 RUNS_DIR = Path(os.environ.get("ESP32_RUNS_DIR")
                 or Path(__file__).resolve().parent.parent / "runs")

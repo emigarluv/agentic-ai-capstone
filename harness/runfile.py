@@ -92,7 +92,7 @@ def hold(name: str, wait: bool = True):
 # --- Starting and closing runs ---
 
 def create_run(task, seed: int, model: str, reset_board: Callable[[], object],
-               recovery: bool = True) -> "Run":
+               recovery: bool = True, setup: str = config.DEFAULT_SETUP) -> "Run":
     """Start a new run and make it the active one. Every run starts this way.
 
     If the last run never ended, this closes it first. Raises Busy if it's still going.
@@ -113,6 +113,8 @@ def create_run(task, seed: int, model: str, reset_board: Callable[[], object],
             "model": model,
             "seed": seed,
             "temperature": config.TEMPERATURE,
+            "setup": setup,
+            "tools": config.SETUPS[setup],
             "recovery": recovery,
             "recovery_temperature": config.RECOVERY_TEMPERATURE,
             "max_tokens": config.MAX_TOKENS,

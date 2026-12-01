@@ -33,7 +33,8 @@ def exported_flow():
     agent["data"]["node"]["template"]["api_key"] = {
         "value": "sk-secret", "password": True, "load_from_db": True}
     tools = [{"name": tool.__name__, "description": tool.__doc__, "status": True}
-             for tool in (mcp_server.run_on_board, mcp_server.submit)]
+             for tool in (mcp_server.run_on_board, mcp_server.submit,
+                          mcp_server.search_docs, mcp_server.load_skill)]
     return {
         "name": "ESP32 Agent", "description": "", "user_id": "private-id", "folder_id": "x",
         "data": {

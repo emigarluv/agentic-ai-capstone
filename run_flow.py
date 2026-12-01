@@ -2,6 +2,7 @@
 
     esp-venv/bin/python run_flow.py 1
     esp-venv/bin/python run_flow.py 1 --seed 43
+    esp-venv/bin/python run_flow.py 1 --setup D     (adds documents and skills)
     esp-venv/bin/python run_flow.py 1 --prepared    (prepared replies instead of 7B)
 
 It creates the run file, then runs langflow_app/agent_flow.json with LFX. Each
@@ -23,7 +24,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from harness import config, runfile, runner
+from harness import config, knowledge, runfile, runner
 from harness.runfile import Busy, Run
 from langflow_app import flow_file
 from langflow_app.flow_file import FlowError
@@ -43,36 +44,46 @@ def main() -> int:
                         help="practice with prepared replies instead of 7B")
     parser.add_argument("--no-recovery", action="store_true",
                         help="turn off stuck recovery")
+    parser.add_argument("--setup", choices=sorted(config.SETUPS), default=config.DEFAULT_SETUP,
+                        help="the tools the agent can use")
     args = parser.parse_args()
+    return run_once(args.task, args.seed, args.setup, not args.no_recovery, args.prepared)[0]
 
+
+def run_once(task: int, seed: int, setup: str, recovery: bool = True,
+             prepared: bool = False) -> tuple[int, Run | None]:
+    """Run one task. Return the exit code and the run, or None if it couldn't start."""
     # Check everything before creating the run, so a setup problem can't use one up.
     try:
         flow = flow_file.load()
         flow_file.check(flow)
     except FlowError as e:
         print(f"SETUP PROBLEM: {e}")
-        return 2
+        return 2, None
     if not PYTHON.is_file():
         print(f"SETUP PROBLEM: can't find Langflow's Python at {PYTHON}.")
-        return 2
+        return 2, None
+    if "search_docs" in config.SETUPS[setup] and not knowledge.has_documents():
+        print("SETUP PROBLEM: there are no documents in knowledge/docs.")
+        return 2, None
 
-    model = config.PRACTICE_MODEL if args.prepared else config.MODEL_FILE
+    model = config.PRACTICE_MODEL if prepared else config.MODEL_FILE
     try:
-        run = runfile.create_run(TASKS[args.task], args.seed, model, reset_board,
-                                 recovery=not args.no_recovery)
+        run = runfile.create_run(TASKS[task], seed, model, reset_board,
+                                 recovery=recovery, setup=setup)
     except Busy:
         print("A run is still going. Wait for it to finish, then try again.")
-        return 2
+        return 2, None
     info = run.read()
     print(f"Task {info['task']}: {info['prompt']}")
-    print(f"Model: {info['model']}  Seed: {info['seed']}  "
+    print(f"Model: {info['model']}  Seed: {info['seed']}  Setup: {info['setup']}  "
           f"Recovery: {'on' if info['recovery'] else 'off'}\n")
 
     try:
         error = run_lfx(flow, run)
     finally:
         close(run)
-    return report(run, error)
+    return report(run, error), run
 
 
 def run_lfx(flow: dict, run: Run) -> str:

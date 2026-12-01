@@ -31,14 +31,16 @@ class McpServerTest(RunTest):
     def request(self, tool, **inputs):
         return tool, {"request_id": self.save(tool, **inputs), **inputs}
 
-    def test_offers_only_the_two_tools_and_their_inputs(self):
+    def test_offers_only_the_four_tools_and_their_inputs(self):
         async def check():
             async with connect() as session:
                 return (await session.list_tools()).tools
 
         found = {tool.name: set(tool.inputSchema["required"]) for tool in asyncio.run(check())}
         self.assertEqual(found, {"run_on_board": {"request_id", "code", "seconds"},
-                                 "submit": {"request_id", "code"}})
+                                 "submit": {"request_id", "code"},
+                                 "search_docs": {"request_id", "query"},
+                                 "load_skill": {"request_id", "name"}})
 
     def test_restarting_the_server_keeps_the_limits_and_results(self):
         self.start()

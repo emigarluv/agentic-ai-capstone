@@ -1,4 +1,4 @@
-"""The board tools for the active run.
+"""The tools for the active run.
 
 The MCP server offers these tools. Each request needs the ID that Coder Model saved
 in the run file, and each ID can only run once. If Langflow sends a request again, it
@@ -10,7 +10,7 @@ All code still goes through run_safely(), so it must pass the safety filter.
 
 import time
 
-from harness import config, runfile, runner, safety
+from harness import config, knowledge, runfile, runner, safety
 from harness.loop import (BLOCKED, HARNESS_ERROR, PASS, SYNTAX, TIMEOUT, judge, run_details,
                           run_safely, shorten)
 from harness.runfile import Run
@@ -20,7 +20,7 @@ from tasks import TASKS
 from tasks.led import led_note
 
 # How a tool request can end. submit can also return any result from loop.py.
-FINISHED = "finished"  # run_on_board: the code finished, but it wasn't graded
+FINISHED = "finished"  # the tool worked. For run_on_board, the code wasn't graded
 ERROR = "error"        # run_on_board: the code crashed
 INVALID = "invalid"    # the request had a bad value
 
@@ -39,6 +39,16 @@ def run_on_board(request_id: str, code: str, seconds: float) -> dict:
 def submit(request_id: str, code: str) -> dict:
     """Run the final code and grade it with the task's checker."""
     return _use(request_id, "submit", {"code": code})
+
+
+def search_docs(request_id: str, query: str) -> dict:
+    """Find useful passages in the saved documents."""
+    return _use(request_id, "search_docs", {"query": query})
+
+
+def load_skill(request_id: str, name: str) -> dict:
+    """Load a short guide from the approved list."""
+    return _use(request_id, "load_skill", {"name": name})
 
 
 def _use(request_id: str, tool: str, arguments: dict) -> dict:
@@ -69,7 +79,8 @@ def _use(request_id: str, tool: str, arguments: dict) -> dict:
         copy = run.find_failed_copy(request)
         try:
             if copy:  # stuck recovery, rule 1
-                run.save(request["number"], "code.py", request["arguments"]["code"])
+                if "code" in request["arguments"]:
+                    run.save(request["number"], "code.py", request["arguments"]["code"])
                 outcome = copy["result"]["outcome"]
                 message = (f"This is a repeat of request {copy['number']}, which failed. "
                            f"It didn't run again.\n{copy['result']['message']}")
@@ -82,7 +93,8 @@ def _use(request_id: str, tool: str, arguments: dict) -> dict:
         # empty code.
         submitted = tool == "submit" and outcome not in (HARNESS_ERROR, INVALID)
         return run.finish_request(
-            request_id, outcome, shorten(message),
+            # Passages and guides already have their own size limits.
+            request_id, outcome, shorten(message) if "code" in arguments else message,
             board_runs=int(board is not None),  # blocked code never reaches the board
             submissions=int(submitted),
             seconds=time.monotonic() - start,
@@ -93,7 +105,19 @@ def _use(request_id: str, tool: str, arguments: dict) -> dict:
 
 def _run(run: Run, request: dict) -> tuple[str, str, RunResult | None]:
     """Do what a request asks. Return its outcome, a message, and the board run."""
-    task = TASKS[run.read()["task"]]  # chosen by the harness, never by the model
+    data = run.read()
+    if request["tool"] not in data["tools"]:
+        return INVALID, "That tool isn't available in this run.", None
+    if request["tool"] == "search_docs":
+        passages = knowledge.search(request["arguments"]["query"])
+        return FINISHED, "\n\n---\n\n".join(passages) or "No passages found.", None
+    if request["tool"] == "load_skill":
+        guide = knowledge.load_skill(request["arguments"]["name"])
+        if guide is None:
+            return INVALID, f"Available skills: {', '.join(knowledge.skill_names())}.", None
+        return FINISHED, guide, None
+
+    task = TASKS[data["task"]]  # chosen by the harness, never by the model
     is_submit = request["tool"] == "submit"
     code = request["arguments"]["code"]
     seconds = task.timeout if is_submit else request["arguments"]["seconds"]

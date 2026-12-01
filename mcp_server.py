@@ -55,6 +55,35 @@ def submit(request_id: str, code: str) -> dict[str, Any]:
     return tools.submit(request_id, code)
 
 
+@server.tool()
+def search_docs(request_id: str, query: str) -> dict[str, Any]:
+    """Search the official MicroPython documents for the ESP32.
+
+    Inputs:
+    query: a few words about what you need, such as a module or function name
+
+    Returns up to 3 useful passages. Use this when you aren't sure how something works
+    in MicroPython or how to fix an error. It uses a tool request, but not a board run
+    or submission. Some features in the documents may be blocked.
+    """
+    return tools.search_docs(request_id, query)
+
+
+@server.tool()
+def load_skill(request_id: str, name: str) -> dict[str, Any]:
+    """Load a short guide for one type of work.
+
+    Inputs:
+    name: the guide to load, which must be one of these:
+    - gpio-timing: how to control a pin and time what it does
+    - memory-safe-loops: how to write loops that end and don't use too much memory
+
+    Use this before you write code for that type of work, or if your code keeps
+    failing. It uses a tool request, but not a board run or submission.
+    """
+    return tools.load_skill(request_id, name)
+
+
 def main() -> None:
     if len(sys.argv) > 1:
         # Older settings chose a task here. Stop so nobody thinks that still works.
