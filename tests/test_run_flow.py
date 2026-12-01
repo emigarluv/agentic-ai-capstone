@@ -46,6 +46,7 @@ class RunFlowTest(RunTest):
             change.start()
             self.addCleanup(change.stop)
         for change in (patch.object(flow_file, "load", side_effect=clean_example),
+                       patch.object(run_flow, "StatusDisplay"),
                        patch.object(run_flow.runner, "recover_board",
                                     return_value="soft_reset")):
             self.reset = change.start()

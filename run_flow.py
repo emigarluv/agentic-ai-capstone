@@ -4,6 +4,7 @@
     esp-venv/bin/python run_flow.py 1 --seed 43
     esp-venv/bin/python run_flow.py 1 --setup D     (adds documents and skills)
     esp-venv/bin/python run_flow.py 1 --prepared    (prepared replies instead of 7B)
+    esp-venv/bin/python run_flow.py 1 --no-status   (don't show the status on the screen)
 
 It creates the run file, then runs langflow_app/agent_flow.json with LFX. Each
 request is shown as it's saved or finished. LFX doesn't limit how long a run can take,
@@ -26,6 +27,7 @@ from pathlib import Path
 
 from harness import config, knowledge, runfile, runner
 from harness.runfile import Busy, Run
+from harness.status import StatusDisplay
 from langflow_app import flow_file
 from langflow_app.flow_file import FlowError
 from tasks import TASKS
@@ -46,12 +48,15 @@ def main() -> int:
                         help="turn off stuck recovery")
     parser.add_argument("--setup", choices=sorted(config.SETUPS), default=config.DEFAULT_SETUP,
                         help="the tools the agent can use")
+    parser.add_argument("--no-status", action="store_true",
+                        help="don't show the status on the screen")
     args = parser.parse_args()
-    return run_once(args.task, args.seed, args.setup, not args.no_recovery, args.prepared)[0]
+    return run_once(args.task, args.seed, args.setup, not args.no_recovery, args.prepared,
+                    not args.no_status)[0]
 
 
 def run_once(task: int, seed: int, setup: str, recovery: bool = True,
-             prepared: bool = False) -> tuple[int, Run | None]:
+             prepared: bool = False, status: bool = False) -> tuple[int, Run | None]:
     """Run one task. Return the exit code and the run, or None if it couldn't start."""
     # Check everything before creating the run, so a setup problem can't use one up.
     try:
@@ -79,14 +84,19 @@ def run_once(task: int, seed: int, setup: str, recovery: bool = True,
     print(f"Model: {info['model']}  Seed: {info['seed']}  Setup: {info['setup']}  "
           f"Recovery: {'on' if info['recovery'] else 'off'}\n")
 
+    display = StatusDisplay(run) if status else None
     try:
-        error = run_lfx(flow, run)
+        if display:
+            display.update()
+        error = run_lfx(flow, run, display)
     finally:
         close(run)
+    if display:
+        display.update(wait=True)
     return report(run, error), run
 
 
-def run_lfx(flow: dict, run: Run) -> str:
+def run_lfx(flow: dict, run: Run, display: StatusDisplay | None = None) -> str:
     """Run the flow and show its progress. Return LFX's error, or "" if it worked."""
     # The filled-in flow has the private project path, so it's deleted afterward.
     with (tempfile.TemporaryDirectory() as folder, tempfile.TemporaryFile() as output,
@@ -109,6 +119,8 @@ def run_lfx(flow: dict, run: Run) -> str:
         try:
             while process.poll() is None:
                 show_progress(run, shown)
+                if display:
+                    display.update()
                 time.sleep(0.5)
         finally:
             stop(process)
@@ -131,10 +143,12 @@ def show_progress(run: Run, shown: dict[int, str]) -> None:
             continue
         shown[number] = status
         rule = f" (recovery rule {request['rule']})" if request.get("rule") else ""
+        if request.get("repair"):
+            rule += " (repair)"
         if status == runfile.INVALID:
             print(f"[{number}] invalid reply: {request['problem']}{rule}", flush=True)
         elif status == runfile.SAVED:
-            print(f"[{number}] {request['tool']}...", flush=True)
+            print(f"[{number}] {request['tool']}...{rule}", flush=True)
         else:
             print(f"[{number}] {request['tool']}: {request['result']['outcome']}{rule}",
                   flush=True)
