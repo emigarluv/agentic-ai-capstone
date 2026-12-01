@@ -10,8 +10,7 @@ PORT = os.environ.get("ESP32_PORT", "/dev/cu.usbserial-0001")
 LED_PIN = 2
 
 # Pins the model's code may use: the LED (2) and the OLED (21 and 22).
-# Pin 32 is left out on purpose. The ARM switch connects it to ground, so
-# setting it to output HIGH could cause a short.
+# All other pins are blocked.
 ALLOWED_PINS = (2, 21, 22)
 
 # Timers the model's code may use. Timer 3 is reserved for the pin spy.

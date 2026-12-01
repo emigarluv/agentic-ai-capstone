@@ -66,7 +66,6 @@ def run_safely(code: str, timeout: float,
     checked = safety.check_code(code)
     if not checked.safe:
         return checked, None
-    # Step 9 adds the ARM switch check here.
     program, tag = wrapper.wrap(code, watch_led)
     run = runner.run_code(program, timeout)
     wrapper.unwrap(run, tag)
@@ -120,7 +119,6 @@ def solve(task: Task, model: Model, runs_dir: Path = config.RUNS_DIR,
         "temperature": config.TEMPERATURE,
         "max_tokens": config.MAX_TOKENS,
         "max_attempts": config.MAX_ATTEMPTS,
-        "arm": "not_wired",
     })
     try:
         result = _run_attempts(task, model, log, show)

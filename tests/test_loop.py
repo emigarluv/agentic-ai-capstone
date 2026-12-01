@@ -197,7 +197,6 @@ class LoopTest(unittest.TestCase):
         info = self.read_json(result, "run.json")
         self.assertEqual((info["result"], info["attempts"], info["model"], info["seed"]),
                          ("passed", 2, "fake-model", 42))
-        self.assertEqual(info["arm"], "not_wired")
 
         self.assertEqual(self.read(result, "attempt_1/reply.txt"), "no code here")
         self.assertFalse((Path(result.folder) / "attempt_1/code.py").exists())

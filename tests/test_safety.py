@@ -63,7 +63,7 @@ class SafetyTest(unittest.TestCase):
             "open('main.py', 'w').write('x')",
         ])
 
-    def test_blocks_the_arm_switch_pin(self):
+    def test_blocks_pin_32(self):
         result = check_code("from machine import Pin\nPin(32, Pin.OUT, value=1)")
         self.assertEqual(result.status, BLOCKED)
         self.assertIn("Pin 32", result.message)
