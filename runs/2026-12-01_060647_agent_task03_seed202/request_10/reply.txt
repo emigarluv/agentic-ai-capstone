@@ -1,0 +1,25 @@
+The error caused by the program is that the `led` variable is not defined outside the `blink` function, so it cannot be accessed outside of it. To fix this, you need to define the `led` variable outside the `blink` function so that it is accessible throughout the program.
+
+Here is the corrected program:
+
+```python
+import machine
+import time
+
+led = machine.Pin(2, machine.Pin.OUT)
+
+def blink(duration):
+    led.on()
+    time.sleep_ms(duration)
+    led.off()
+    time.sleep_ms(200)
+
+blink(200)
+blink(600)
+blink(600)
+blink(200)
+blink(600)
+blink(600)
+blink(200)
+led.off()
+```

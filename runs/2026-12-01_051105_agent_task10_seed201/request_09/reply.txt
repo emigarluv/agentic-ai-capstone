@@ -1,0 +1,1 @@
+{"name": "submit", "arguments": {"code": "import time\nfrom ssd1306 import SSD1306_I2C\nimport machine\n\ni2c = machine.I2C(scl=machine.Pin(22), sda=machine.Pin(21))\noled = SSD1306_I2C(128, 64, i2c)\n\noled.fill(0)\noled.show()\n\nfor i in range(5, -1, -1):\n    oled.text(str(i), 40, 20)\n    oled.show()\n    time.sleep(1)\n\noled.fill(0)\noled.show()"}}

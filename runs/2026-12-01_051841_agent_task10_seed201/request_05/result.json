@@ -1,0 +1,12 @@
+{
+  "outcome": "wrong_behavior",
+  "message": "This is a repeat of request 3, which failed. It didn't run again.\nFAIL: expected the screen to count down from 5 to 0, one number at a time, saw \"5\"",
+  "tool_requests_left": 10,
+  "board_runs_left": 6,
+  "submissions_left": 3,
+  "run_over": false,
+  "seconds": 0.001,
+  "run": null,
+  "rule": 1,
+  "repeat_of": 3
+}

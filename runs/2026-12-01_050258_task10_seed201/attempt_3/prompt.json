@@ -1,0 +1,26 @@
+[
+  {
+    "role": "system",
+    "content": "You write MicroPython code for an ESP32.\n\nBoard:\n- The built-in LED is on GPIO 2.\n- The 128 x 64 screen uses I2C. SDA is on GPIO 21, and SCL is on GPIO 22. Use it only if the task needs it.\n- Allowed modules: binascii, gc, hashlib, machine, math, micropython, network, random, ssd1306, time.\n- The code runs from RAM. It can't use files or connect to a network.\n\nReply with exactly one ```python code block and nothing else."
+  },
+  {
+    "role": "user",
+    "content": "Count down from 5 to 0 on the screen. Show one number at a time, 1 second apart."
+  },
+  {
+    "role": "assistant",
+    "content": "```python\nimport machine\nimport time\nimport ssd1306\n\n# Initialize I2C\ni2c = machine.I2C(scl=machine.Pin(22), sda=machine.Pin(21))\n\n# Initialize OLED display\noled = ssd1306.SSD1306_I2C(128, 64, i2c)\n\n# Clear the display\noled.fill(0)\noled.show()\n\n# Countdown from 5 to 0\nfor num in range(5, -1, -1):\n    oled.text(str(num), 40, 25)\n    oled.show()\n    time.sleep(1)\n```"
+  },
+  {
+    "role": "user",
+    "content": "FAIL: expected the screen to count down from 5 to 0, one number at a time, saw \"5\"\n\nFix the program. Reply with the whole program in exactly one ```python code block."
+  },
+  {
+    "role": "assistant",
+    "content": "```python\nimport machine\nimport time\nimport ssd1306\n\n# Initialize I2C\ni2c = machine.I2C(scl=machine.Pin(22), sda=machine.Pin(21))\n\n# Initialize OLED display\noled = ssd1306.SSD1306_I2C(128, 64, i2c)\n\n# Clear the display\noled.fill(0)\noled.show()\n\n# Countdown from 5 to 0\nfor num in range(5, -1, -1):\n    oled.text(str(num), 40, 25)\n    oled.show()\n    time.sleep(1)\n```"
+  },
+  {
+    "role": "user",
+    "content": "FAIL: expected the screen to count down from 5 to 0, one number at a time, saw \"5\"\n\nFix the program. Reply with the whole program in exactly one ```python code block."
+  }
+]

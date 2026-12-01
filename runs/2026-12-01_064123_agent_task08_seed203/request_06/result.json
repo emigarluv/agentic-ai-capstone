@@ -1,0 +1,12 @@
+{
+  "outcome": "timeout",
+  "message": "This is a repeat of request 5, which failed. It didn't run again.\nTIMEOUT: the program was still running after 10 s.\nThe task is: Show \"HELLO\" on the screen. Leave it there when the program ends.\nLast output:\n(none)\n\nScreen before the timeout: \"HELLO\".",
+  "tool_requests_left": 9,
+  "board_runs_left": 7,
+  "submissions_left": 3,
+  "run_over": false,
+  "seconds": 0.001,
+  "run": null,
+  "rule": 1,
+  "repeat_of": 5
+}

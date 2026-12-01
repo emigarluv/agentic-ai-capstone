@@ -1,0 +1,12 @@
+{
+  "outcome": "finished",
+  "message": "class FrameBuffer\nThe FrameBuffer class provides a pixel buffer which can be drawn upon with\npixels, lines, rectangles, ellipses, polygons, text and even other\nFrameBuffers. It is useful when generating output for displays.\n\nFor example::\n\n    import framebuf\n\n    # FrameBuffer needs 2 bytes for every RGB565 pixel\n    fbuf = framebuf.FrameBuffer(bytearray(100 * 10 * 2), 100, 10, framebuf.RGB565)\n\n    fbuf.fill(0)\n    fbuf.text('MicroPython!', 0, 0, 0xffff)\n    fbuf.hline(0, 9, 96, 0xffff)\n\n---\n\n:mod:`framebuf` --- frame buffer manipulation\n.. module:: framebuf\n   :synopsis: Frame buffer manipulation\n\nThis module provides a general frame buffer which can be used to create\nbitmap images, which can then be sent to a display.\n\n---\n\nInstalling MicroPython\nSee the corresponding section of tutorial: :ref:`esp32_intro`. It also includes\na troubleshooting subsection.",
+  "tool_requests_left": 13,
+  "board_runs_left": 10,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 0.005,
+  "run": null,
+  "rule": null,
+  "repeat_of": null
+}

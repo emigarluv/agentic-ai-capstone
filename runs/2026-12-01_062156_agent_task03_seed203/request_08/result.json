@@ -1,0 +1,21 @@
+{
+  "outcome": "finished",
+  "message": "Output:\n(none)\n\nLED: 21 blinks, on for about 200, 600, 600, 600, 600, 600, 200, 200, 200, 600, 200, 200, ... ms.",
+  "tool_requests_left": 7,
+  "board_runs_left": 2,
+  "submissions_left": 2,
+  "run_over": false,
+  "seconds": 14.088,
+  "run": {
+    "status": "ok",
+    "lines": [],
+    "error": "",
+    "duration": 13.542051082942635,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

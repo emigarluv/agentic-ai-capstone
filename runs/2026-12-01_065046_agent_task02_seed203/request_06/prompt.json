@@ -1,0 +1,10 @@
+[
+  {
+    "role": "system",
+    "content": "You fix MicroPython programs for an ESP32.\n\nBoard:\n- The built-in LED is on GPIO 2.\n- The 128 x 64 screen uses I2C. SDA is on GPIO 21, and SCL is on GPIO 22. Use it only if the task needs it.\n- Allowed modules: binascii, gc, hashlib, machine, math, micropython, network, random, ssd1306, time.\n- The code runs from RAM. It can't use files or connect to a network."
+  },
+  {
+    "role": "user",
+    "content": "Task: Blink the LED at 1 Hz for 5 seconds.\n\nThis program failed:\n```python\nimport machine\ntime.sleep(5)\nled = machine.Pin(2, machine.Pin.OUT)\nfor _ in range(5):\n    led.on()\n    time.sleep_ms(500)\n    led.off()\n    time.sleep_ms(500)\n```\n\nResult: error\nOutput:\nTraceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nNameError: name 'time' isn't defined\n\nLED: no blinks (it never turned on).\n\nHelp you looked up:\nDelay and timing\nUse the :mod:`time <time>` module::\n\n    import time\n\n    time.sleep(1)           # sleep for 1 second\n    time.sleep_ms(500)      # sleep for 500 milliseconds\n    time.sleep_us(10)       # sleep for 10 microseconds\n    start = time.ticks_ms() # get millisecond counter\n    delta = time.ticks_diff(time.ticks_ms(), start) # compute time difference\n\n---\n\nReal time clock (RTC)\nSee :ref:`machine.RTC <machine.RTC>` ::\n\n    from machine import RTC\n\n    rtc = RTC()\n    rtc.datetime((2017, 8, 23, 0, 1, 12, 48, 0)) # set a specific date and\n                                                 # time, eg. 2017/8/23 1:12:48\n                                                 # the day-of-week value is ignored\n    rtc.datetime() # get date and time\n\n---\n\nOneWire driver\ntime.sleep_ms(750)\n    for rom in roms:\n        print(ds.read_temp(rom))\n\nBe sure to put a 4.7k pull-up resistor on the data line.  Note that\nthe ``convert_temp()`` method must be called each time you want to\nsample the temperature.\n\nFirst, say in one sentence what caused this result. Then change the program to fix it. Put the whole fixed program in exactly one ```python code block."
+  }
+]

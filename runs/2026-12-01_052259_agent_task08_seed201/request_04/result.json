@@ -1,0 +1,36 @@
+{
+  "outcome": "finished",
+  "message": "Output:\n(none)\n\nScreen: \"HELLO\".",
+  "tool_requests_left": 11,
+  "board_runs_left": 8,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 11.61,
+  "run": {
+    "status": "ok",
+    "lines": [],
+    "error": "",
+    "duration": 11.027682584011927,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [
+      {
+        "ms": 55,
+        "texts": []
+      },
+      {
+        "ms": 86,
+        "texts": [
+          [
+            "HELLO",
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

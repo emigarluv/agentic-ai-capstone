@@ -1,0 +1,34 @@
+{
+  "outcome": "error",
+  "message": "Output:\nTraceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nNameError: name 'time' isn't defined",
+  "tool_requests_left": 13,
+  "board_runs_left": 9,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 1.519,
+  "run": {
+    "status": "error",
+    "lines": [
+      {
+        "t": 0.906703041982837,
+        "text": "Traceback (most recent call last):"
+      },
+      {
+        "t": 0.9067602079594508,
+        "text": "  File \"<string>\", line 3, in <module>"
+      },
+      {
+        "t": 0.9067616249667481,
+        "text": "NameError: name 'time' isn't defined"
+      }
+    ],
+    "error": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nNameError: name 'time' isn't defined",
+    "duration": 0.9915460420306772,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

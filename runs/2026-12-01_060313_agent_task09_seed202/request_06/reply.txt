@@ -1,0 +1,18 @@
+The program caused a timeout because it was not properly handling the LED blinking and sleep intervals, leading to an infinite loop or excessive execution time.
+
+Here is the fixed program:
+
+```python
+import machine
+import time
+
+led = machine.Pin(2, machine.Pin.OUT)
+
+for i in range(1, 11):
+    led.value(1)
+    time.sleep(0.5)
+    led.value(0)
+    time.sleep(0.5)
+```
+
+This fixed program ensures that the LED blinks once for each number, with a 0.5-second interval for each blink, and it should complete the task without causing a timeout.

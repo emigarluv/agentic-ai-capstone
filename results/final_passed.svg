@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" width="760" height="390" role="img" aria-label="Runs passed by each system, out of 21">
+<rect width="760" height="390" fill="#fcfcfb"/>
+<text x="20" y="32" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="700" fill="#0b0b0b" text-anchor="start">Runs passed, out of 21 for each system</text>
+<rect x="20" y="50" width="12" height="12" rx="2" fill="#2a78d6"/>
+<text x="38" y="61" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#52514e" text-anchor="start">First submission</text>
+<rect x="175" y="50" width="12" height="12" rx="2" fill="#eb6834"/>
+<text x="193" y="61" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="#52514e" text-anchor="start">Repair (passed after a failed submission)</text>
+<line x1="90" x2="90" y1="80" y2="340" stroke="#e3e2de"/>
+<text x="90" y="360" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#52514e" text-anchor="middle">0</text>
+<line x1="286" x2="286" y1="80" y2="340" stroke="#e3e2de"/>
+<text x="286" y="360" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#52514e" text-anchor="middle">7</text>
+<line x1="482" x2="482" y1="80" y2="340" stroke="#e3e2de"/>
+<text x="482" y="360" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#52514e" text-anchor="middle">14</text>
+<line x1="678" x2="678" y1="80" y2="340" stroke="#e3e2de"/>
+<text x="678" y="360" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#52514e" text-anchor="middle">21</text>
+<text x="78" y="107" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#0b0b0b" text-anchor="end">V1</text>
+<path d="M90 90h362q0 0 0 0v24q0 0 0 0h-362z" fill="#2a78d6"><title>V1: 13 first submission</title></path>
+<path d="M454 90h164q4 0 4 4v16q0 4 -4 4h-164z" fill="#eb6834"><title>V1: 6 repairs</title></path>
+<text x="631" y="108" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0b0b0b" text-anchor="start">19</text>
+<text x="78" y="149" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#0b0b0b" text-anchor="end">A-off</text>
+<path d="M90 132h276q4 0 4 4v16q0 4 -4 4h-276z" fill="#2a78d6"><title>A-off: 10 first submission</title></path>
+<text x="379" y="150" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0b0b0b" text-anchor="start">10</text>
+<text x="78" y="191" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#0b0b0b" text-anchor="end">A</text>
+<path d="M90 174h390q0 0 0 0v24q0 0 0 0h-390z" fill="#2a78d6"><title>A: 14 first submission</title></path>
+<path d="M482 174h52q4 0 4 4v16q0 4 -4 4h-52z" fill="#eb6834"><title>A: 2 repairs</title></path>
+<text x="547" y="192" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0b0b0b" text-anchor="start">16</text>
+<text x="78" y="233" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#0b0b0b" text-anchor="end">B</text>
+<path d="M90 216h250q0 0 0 0v24q0 0 0 0h-250z" fill="#2a78d6"><title>B: 9 first submission</title></path>
+<path d="M342 216h80q4 0 4 4v16q0 4 -4 4h-80z" fill="#eb6834"><title>B: 3 repairs</title></path>
+<text x="435" y="234" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0b0b0b" text-anchor="start">12</text>
+<text x="78" y="275" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#0b0b0b" text-anchor="end">C</text>
+<path d="M90 258h444q4 0 4 4v16q0 4 -4 4h-444z" fill="#2a78d6"><title>C: 16 first submission</title></path>
+<text x="547" y="276" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0b0b0b" text-anchor="start">16</text>
+<text x="78" y="317" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#0b0b0b" text-anchor="end">D</text>
+<path d="M90 300h446q0 0 0 0v24q0 0 0 0h-446z" fill="#2a78d6"><title>D: 16 first submission</title></path>
+<path d="M538 300h24q4 0 4 4v16q0 4 -4 4h-24z" fill="#eb6834"><title>D: 1 repairs</title></path>
+<text x="575" y="318" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0b0b0b" text-anchor="start">17</text>
+</svg>

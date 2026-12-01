@@ -1,0 +1,36 @@
+{
+  "outcome": "timeout",
+  "message": "TIMEOUT: the program was still running after 10 s.\nOutput:\n(none)\n\nScreen before the timeout: \"HELLO\".",
+  "tool_requests_left": 12,
+  "board_runs_left": 7,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 10.576,
+  "run": {
+    "status": "timeout",
+    "lines": [],
+    "error": "",
+    "duration": 10.026079750037752,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [
+      {
+        "ms": 56,
+        "texts": []
+      },
+      {
+        "ms": 87,
+        "texts": [
+          [
+            "HELLO",
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

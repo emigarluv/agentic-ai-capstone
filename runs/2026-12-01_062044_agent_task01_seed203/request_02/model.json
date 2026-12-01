@@ -1,0 +1,8 @@
+{
+  "valid": true,
+  "finish_reason": "stop",
+  "temperature": 0.2,
+  "prompt_tokens": 753,
+  "completion_tokens": 39,
+  "seconds": 1.825
+}

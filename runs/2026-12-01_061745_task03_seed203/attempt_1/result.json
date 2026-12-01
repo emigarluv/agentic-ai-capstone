@@ -1,0 +1,19 @@
+{
+  "outcome": "pass",
+  "feedback": "PASS",
+  "reply": {
+    "finish_reason": "stop",
+    "prompt_tokens": 192,
+    "completion_tokens": 299
+  },
+  "run": {
+    "status": "ok",
+    "lines": [],
+    "error": "",
+    "duration": 5.224211041000672,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  }
+}

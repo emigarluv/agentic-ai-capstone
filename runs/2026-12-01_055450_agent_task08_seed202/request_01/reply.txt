@@ -1,0 +1,1 @@
+{"name": "run_on_board", "arguments": {"code": "import ssd1306\nimport machine\ndef show_message(message):\n    i2c = machine.I2C(scl=machine.Pin(22), sda=machine.Pin(21))\n    display = ssd1306.SSD1306_I2C(128, 64, i2c)\n    display.fill(0)\n    display.text(message, 0, 0)\n    display.show()\n\nshow_message('HELLO')\n", "seconds": 5}}

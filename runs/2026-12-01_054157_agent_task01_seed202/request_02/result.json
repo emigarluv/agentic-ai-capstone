@@ -1,0 +1,42 @@
+{
+  "outcome": "pass",
+  "message": "PASS",
+  "tool_requests_left": 13,
+  "board_runs_left": 8,
+  "submissions_left": 4,
+  "run_over": true,
+  "seconds": 5.65,
+  "run": {
+    "status": "ok",
+    "lines": [
+      {
+        "t": 0.034734708024188876,
+        "text": "hello"
+      },
+      {
+        "t": 1.0301265000598505,
+        "text": "hello"
+      },
+      {
+        "t": 2.0338902910007164,
+        "text": "hello"
+      },
+      {
+        "t": 3.0353652080520988,
+        "text": "hello"
+      },
+      {
+        "t": 4.028487458010204,
+        "text": "hello"
+      }
+    ],
+    "error": "",
+    "duration": 5.099263916024938,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

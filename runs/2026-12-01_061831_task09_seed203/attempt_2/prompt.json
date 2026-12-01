@@ -1,0 +1,18 @@
+[
+  {
+    "role": "system",
+    "content": "You write MicroPython code for an ESP32.\n\nBoard:\n- The built-in LED is on GPIO 2.\n- The 128 x 64 screen uses I2C. SDA is on GPIO 21, and SCL is on GPIO 22. Use it only if the task needs it.\n- Allowed modules: binascii, gc, hashlib, machine, math, micropython, network, random, ssd1306, time.\n- The code runs from RAM. It can't use files or connect to a network.\n\nReply with exactly one ```python code block and nothing else."
+  },
+  {
+    "role": "user",
+    "content": "Count from 1 to 10. Print each number on its own line and blink the LED once for each number. Start the blinks 1 second apart."
+  },
+  {
+    "role": "assistant",
+    "content": "```python\nfrom machine import Pin\nimport time\n\nled = Pin(2, Pin.OUT)\n\nfor i in range(1, 11):\n    print(i)\n    led.on()\n    time.sleep(1)\n    led.off()\n    time.sleep(1)\n```"
+  },
+  {
+    "role": "user",
+    "content": "TIMEOUT: the program was still running after 15 s.\nThe task is: Count from 1 to 10. Print each number on its own line and blink the LED once for each number. Start the blinks 1 second apart.\nLast output:\n4\n5\n6\n7\n8\n\nLED before the timeout: 8 blinks, about 2 seconds apart.\n\nFix the program. Reply with the whole program in exactly one ```python code block."
+  }
+]

@@ -1,0 +1,16 @@
+The program caused a timeout because it was printing each number to the console, which is a slow operation and caused the program to run longer than expected.
+
+Here is the fixed program:
+
+```python
+import machine
+import time
+
+led = machine.Pin(2, machine.Pin.OUT)
+
+for i in range(1, 11):
+    led.value(1)
+    time.sleep(1)
+    led.value(0)
+    time.sleep(1)
+```

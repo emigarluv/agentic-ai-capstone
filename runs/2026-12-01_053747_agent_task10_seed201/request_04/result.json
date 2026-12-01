@@ -1,0 +1,34 @@
+{
+  "outcome": "error",
+  "message": "Output:\nTraceback (most recent call last):\n  File \"<string>\", line 9, in <module>\nNameError: name 'ssd1306' isn't defined",
+  "tool_requests_left": 11,
+  "board_runs_left": 8,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 0.669,
+  "run": {
+    "status": "error",
+    "lines": [
+      {
+        "t": 0.08431674994062632,
+        "text": "Traceback (most recent call last):"
+      },
+      {
+        "t": 0.08442320895846933,
+        "text": "  File \"<string>\", line 9, in <module>"
+      },
+      {
+        "t": 0.08442541700787842,
+        "text": "NameError: name 'ssd1306' isn't defined"
+      }
+    ],
+    "error": "Traceback (most recent call last):\n  File \"<string>\", line 9, in <module>\nNameError: name 'ssd1306' isn't defined",
+    "duration": 0.1376351669896394,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

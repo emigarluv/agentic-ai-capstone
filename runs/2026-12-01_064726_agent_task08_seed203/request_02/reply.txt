@@ -1,0 +1,1 @@
+{"name": "run_on_board", "arguments": {"code": "from machine import I2C, Pin\nimport ssd1306\n\n# Set up I2C\ni2c = I2C(0, sda=Pin(21), scl=Pin(22))\n\n# Set up the screen\nscreen = ssd1306.SSD1306_I2C(128, 64, i2c)\n\n# Clear the screen\nscreen.fill(0)\n\n# Show 'HELLO' on the screen\nscreen.text('HELLO', 0, 0)\n\n# Send the picture to the screen\nscreen.show()", "seconds": 5}}

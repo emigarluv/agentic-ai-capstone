@@ -1,0 +1,1 @@
+{"name": "run_on_board", "arguments": {"code": "import time\nled = machine.Pin(2, machine.Pin.OUT)\nfor i in range(5):\n    print('hello')\n    time.sleep(1)", "seconds": 15}}

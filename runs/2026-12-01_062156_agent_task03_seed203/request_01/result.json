@@ -1,0 +1,34 @@
+{
+  "outcome": "error",
+  "message": "Output:\nTraceback (most recent call last):\n  File \"<string>\", line 15, in <module>\nNameError: name 'machine' isn't defined\n\nLED: no blinks (it never turned on).",
+  "tool_requests_left": 14,
+  "board_runs_left": 9,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 0.809,
+  "run": {
+    "status": "error",
+    "lines": [
+      {
+        "t": 0.2708529169904068,
+        "text": "Traceback (most recent call last):"
+      },
+      {
+        "t": 0.2708637500181794,
+        "text": "  File \"<string>\", line 15, in <module>"
+      },
+      {
+        "t": 0.2708779170643538,
+        "text": "NameError: name 'machine' isn't defined"
+      }
+    ],
+    "error": "Traceback (most recent call last):\n  File \"<string>\", line 15, in <module>\nNameError: name 'machine' isn't defined",
+    "duration": 0.30749004206154495,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

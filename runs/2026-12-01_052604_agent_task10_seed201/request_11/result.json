@@ -1,0 +1,12 @@
+{
+  "outcome": "finished",
+  "message": "class FrameBuffer\nThe FrameBuffer class provides a pixel buffer which can be drawn upon with\npixels, lines, rectangles, ellipses, polygons, text and even other\nFrameBuffers. It is useful when generating output for displays.\n\nFor example::\n\n    import framebuf\n\n    # FrameBuffer needs 2 bytes for every RGB565 pixel\n    fbuf = framebuf.FrameBuffer(bytearray(100 * 10 * 2), 100, 10, framebuf.RGB565)\n\n    fbuf.fill(0)\n    fbuf.text('MicroPython!', 0, 0, 0xffff)\n    fbuf.hline(0, 9, 96, 0xffff)\n\n---\n\nQuick reference for the ESP32\n:alt: ESP32 board\n    :width: 640px\n\nThe Espressif ESP32 Development Board (image attribution: Adafruit).\n\nBelow is a quick reference for ESP32-based boards.  If it is your first time\nworking with this board it may be useful to get an overview of the microcontroller:\n\n.. toctree::\n   :maxdepth: 1\n\n   general.rst\n   tutorial/index.rst\n\nNote that there are several varieties of ESP32 -- ESP32, ESP32C3, ESP32C6, ESP32S2, ESP32S3 --\nsupported by MicroPython, with some differences in functionality between them.\n\n---\n\nWebREPL (web browser interactive prompt)\nWebREPL (REPL over WebSockets, accessible via a web browser) is an\nexperimental feature available in ESP32 port. Download web client\nfrom https://github.com/micropython/webrepl (hosted version available\nat http://micropython.org/webrepl), and configure it by executing::\n\n    import webrepl_setup\n\nand following on-screen instructions. After reboot, it will be available\nfor connection. If you disabled automatic start-up on boot, you may\nrun configured daemon on demand using::\n\n    import webrepl\n    webrepl.start()\n\n    # or, start with a specific password\n    webrepl.start(password='mypass')",
+  "tool_requests_left": 4,
+  "board_runs_left": 8,
+  "submissions_left": 4,
+  "run_over": false,
+  "seconds": 0.003,
+  "run": null,
+  "rule": null,
+  "repeat_of": null
+}

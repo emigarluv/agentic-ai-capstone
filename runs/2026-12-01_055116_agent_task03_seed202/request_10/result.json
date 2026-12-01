@@ -1,0 +1,12 @@
+{
+  "outcome": "wrong_behavior",
+  "message": "This is a repeat of request 9, which failed. It didn't run again.\nFAIL: expected every blink to last about 200 ms (short) or 600 ms (long), saw blink 1 last about 4774 ms",
+  "tool_requests_left": 5,
+  "board_runs_left": 5,
+  "submissions_left": 0,
+  "run_over": true,
+  "seconds": 0.001,
+  "run": null,
+  "rule": 1,
+  "repeat_of": 9
+}

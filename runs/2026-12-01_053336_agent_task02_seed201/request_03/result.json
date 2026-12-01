@@ -1,0 +1,21 @@
+{
+  "outcome": "pass",
+  "message": "PASS",
+  "tool_requests_left": 12,
+  "board_runs_left": 8,
+  "submissions_left": 4,
+  "run_over": true,
+  "seconds": 5.81,
+  "run": {
+    "status": "ok",
+    "lines": [],
+    "error": "",
+    "duration": 5.291552125010639,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

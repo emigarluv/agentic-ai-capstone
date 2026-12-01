@@ -1,0 +1,12 @@
+{
+  "outcome": "finished",
+  "message": ":mod:`framebuf` --- frame buffer manipulation\n.. module:: framebuf\n   :synopsis: Frame buffer manipulation\n\nThis module provides a general frame buffer which can be used to create\nbitmap images, which can then be sent to a display.\n\n---\n\nOther methods\n*fbuf* can be another FrameBuffer instance, or a tuple or list of the form::\n\n        (buffer, width, height, format)\n\n    or::\n\n        (buffer, width, height, format, stride)\n\n    This matches the signature of the FrameBuffer constructor, and the elements\n    of the tuple/list are the same as the arguments to the constructor except that\n    the *buffer* here can be read-only.\n\n    The *palette* argument enables blitting between FrameBuffers with differing\n    formats. Typical usage is to render a monochrome or grayscale glyph/icon to\n    a color display. The *palette* is a FrameBuffer instance whose format is",
+  "tool_requests_left": 0,
+  "board_runs_left": 10,
+  "submissions_left": 5,
+  "run_over": true,
+  "seconds": 0.004,
+  "run": null,
+  "rule": null,
+  "repeat_of": null
+}

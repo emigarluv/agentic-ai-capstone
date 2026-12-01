@@ -1,0 +1,42 @@
+{
+  "outcome": "finished",
+  "message": "Output:\nhello\nhello\nhello\nhello\nhello",
+  "tool_requests_left": 14,
+  "board_runs_left": 9,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 5.604,
+  "run": {
+    "status": "ok",
+    "lines": [
+      {
+        "t": 0.030728625017218292,
+        "text": "hello"
+      },
+      {
+        "t": 1.0309264169773087,
+        "text": "hello"
+      },
+      {
+        "t": 2.031239749980159,
+        "text": "hello"
+      },
+      {
+        "t": 3.031416374957189,
+        "text": "hello"
+      },
+      {
+        "t": 4.0359076670138165,
+        "text": "hello"
+      }
+    ],
+    "error": "",
+    "duration": 5.090427874936722,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

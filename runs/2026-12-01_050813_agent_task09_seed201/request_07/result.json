@@ -1,0 +1,12 @@
+{
+  "outcome": "invalid",
+  "message": "seconds must be a number from 1 to 15.",
+  "tool_requests_left": 8,
+  "board_runs_left": 7,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 0.0,
+  "run": null,
+  "rule": null,
+  "repeat_of": null
+}

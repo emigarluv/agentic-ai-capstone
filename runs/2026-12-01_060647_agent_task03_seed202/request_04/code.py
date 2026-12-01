@@ -1,0 +1,17 @@
+import machine
+import time
+time.sleep_ms(200)
+led = machine.Pin(2, machine.Pin.OUT)
+led.on()
+time.sleep_ms(200)
+led.off()
+time.sleep_ms(200)
+led.on()
+time.sleep_ms(600)
+led.off()
+time.sleep_ms(200)
+led.on()
+time.sleep_ms(600)
+led.off()
+time.sleep_ms(200)
+led.off()

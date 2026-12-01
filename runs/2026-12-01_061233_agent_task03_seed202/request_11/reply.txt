@@ -1,0 +1,31 @@
+The issue with the original program is that the `blink` function is not correctly implementing the Morse code timing for the letter "O". The "O" in Morse code is represented by three long blinks, but the original program is using a short blink followed by a long blink for "O".
+
+Here is the corrected program:
+
+```python
+import machine
+import time
+
+led = machine.Pin(2, machine.Pin.OUT)
+
+def blink(duration):
+    led.on()
+    time.sleep_ms(duration)
+    led.off()
+    time.sleep_ms(200)
+
+# Blink SOS in Morse code
+blink(200)  # S
+blink(200)  # S
+blink(200)  # S
+time.sleep_ms(600)  # Pause between words
+blink(600)  # O
+blink(600)  # O
+blink(600)  # O
+time.sleep_ms(600)  # Pause between words
+blink(200)  # S
+blink(200)  # S
+blink(200)  # S
+
+led.off()
+```

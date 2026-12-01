@@ -1,0 +1,40 @@
+{
+  "outcome": "pass",
+  "feedback": "PASS",
+  "reply": {
+    "finish_reason": "stop",
+    "prompt_tokens": 156,
+    "completion_tokens": 26
+  },
+  "run": {
+    "status": "ok",
+    "lines": [
+      {
+        "t": 0.03542333305813372,
+        "text": "hello"
+      },
+      {
+        "t": 1.0322722080163658,
+        "text": "hello"
+      },
+      {
+        "t": 2.0372869580751285,
+        "text": "hello"
+      },
+      {
+        "t": 3.0383330420590937,
+        "text": "hello"
+      },
+      {
+        "t": 4.02848433307372,
+        "text": "hello"
+      }
+    ],
+    "error": "",
+    "duration": 5.100081000011414,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  }
+}

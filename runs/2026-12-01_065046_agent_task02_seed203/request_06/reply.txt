@@ -1,0 +1,13 @@
+The error occurred because the `time` module was not imported, which is necessary for using the `time.sleep()` function. I have corrected the program by importing the `time` module at the beginning.
+
+```python
+import machine
+import time
+
+led = machine.Pin(2, machine.Pin.OUT)
+for _ in range(5):
+    led.on()
+    time.sleep(0.5)
+    led.off()
+    time.sleep(0.5)
+```

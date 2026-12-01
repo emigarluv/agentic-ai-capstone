@@ -1,0 +1,12 @@
+{
+  "outcome": "finished",
+  "message": "SPI Ethernet Interface\nAll ESP32 SoCs support external SPI Ethernet interface chips. These are Ethernet\ninterfaces that connect via a SPI bus, rather than an Ethernet RMII interface.\n\n.. note:: The only exception is the ESP32 ``d2wd`` variant, where this feature is disabled\n     to save code size.\n\nSPI Ethernet uses the same :class:`network.LAN` constructor, with a different\nset of keyword arguments::\n\n    import machine, network\n\n    spi = machine.SPI(1, sck=SCK_PIN, mosi=MOSI_PIN, miso=MISO_PIN)\n    lan = network.LAN(spi=spi, cs=CS_PIN, ...)   # Set the pin and mode configuration\n    lan.active(True)                             # activate the interface\n\n---\n\nOneWire driver\nThe OneWire driver is implemented in software and works on all pins::\n\n    from machine import Pin\n    import onewire\n\n    ow = onewire.OneWire(Pin(12)) # create a OneWire bus on GPIO12\n    ow.scan()               # return a list of devices on the bus\n    ow.reset()              # reset the bus\n    ow.readbyte()           # read a byte\n    ow.writebyte(0x12)      # write a byte on the bus\n    ow.write('123')         # write bytes on the bus\n    ow.select_rom(b'12345678') # select a specific device by its ROM code\n\nThere is a specific driver for DS18S20 and DS18B20 devices::\n\n    import time, ds18x20\n    ds = ds18x20.DS18X20(ow)\n    roms = ds.scan()\n    ds.convert_temp()\n\n---\n\nDeep-sleep mode\nThe following code can be used to sleep, wake and check the reset cause::\n\n    import machine\n\n    # check if the device woke from a deep sleep\n    if machine.reset_cause() == machine.DEEPSLEEP_RESET:\n        print('woke from a deep sleep')\n\n    # put the device to sleep for 10 seconds\n    machine.deepsleep(10000)\n\nNotes:\n\n* Calling ``deepsleep()`` without an argument will put the device to sleep\n  indefinitely\n* A software reset does not change the reset cause\n\nSome ESP32 pins (0, 2, 4, 12-15, 25-27, 32-39) are connected to the RTC during\ndeep-sleep and can be used to wake the device with the ``wake_on_`` functions in",
+  "tool_requests_left": 11,
+  "board_runs_left": 8,
+  "submissions_left": 4,
+  "run_over": false,
+  "seconds": 0.006,
+  "run": null,
+  "rule": null,
+  "repeat_of": null
+}

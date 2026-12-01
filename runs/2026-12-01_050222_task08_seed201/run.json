@@ -1,0 +1,20 @@
+{
+  "started": "2026-12-01T05:02:22",
+  "task": 8,
+  "name": "screen_hello",
+  "prompt": "Show \"HELLO\" on the screen. Leave it there when the program ends.",
+  "timeout": 10,
+  "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+  "seed": 201,
+  "temperature": 0.2,
+  "max_tokens": 1024,
+  "context_size": 32768,
+  "max_attempts": 5,
+  "result": "passed",
+  "outcomes": [
+    "timeout",
+    "pass"
+  ],
+  "attempts": 2,
+  "error": ""
+}

@@ -1,0 +1,109 @@
+{
+  "started": "2026-12-01T05:35:45",
+  "kind": "agent",
+  "task": 8,
+  "name": "screen_hello",
+  "prompt": "Show \"HELLO\" on the screen. Leave it there when the program ends.",
+  "timeout": 10,
+  "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+  "seed": 201,
+  "temperature": 0.2,
+  "setup": "D",
+  "tools": [
+    "run_on_board",
+    "submit",
+    "search_docs",
+    "load_skill"
+  ],
+  "recovery": true,
+  "recovery_temperature": 0.7,
+  "max_tokens": 1024,
+  "context_size": 32768,
+  "limits": {
+    "tool_requests": 15,
+    "board_runs": 10,
+    "submissions": 5
+  },
+  "used": {
+    "tool_requests": 3,
+    "board_runs": 2,
+    "submissions": 1
+  },
+  "prompts": 3,
+  "result": "passed",
+  "ended_by": "pass",
+  "error": "",
+  "requests": [
+    {
+      "number": 1,
+      "id": "call_b3800ef53ec34a6ab58d8f1d2cd2a710",
+      "status": "finished",
+      "tool": "load_skill",
+      "arguments": {
+        "name": "oled-display"
+      },
+      "repair": false,
+      "model_seconds": 0.839,
+      "temperature": 0.2,
+      "result": {
+        "outcome": "finished",
+        "message": "# Use the screen\n\n1. Import `I2C` and `Pin` from `machine`, and import `ssd1306`.\n2. Set up I2C once. Give `sda=` and `scl=` the board's screen pins:\n   `i2c = I2C(0, sda=Pin(SDA), scl=Pin(SCL))`. Use the pin numbers for `SDA` and `SCL`.\n3. Set up the screen once: `screen = ssd1306.SSD1306_I2C(width, height, i2c)`.\n4. Drawing only changes a picture in memory. Call `screen.show()` to send the picture\n   to the screen. Call it again after each change.\n5. New drawings go on top of old ones. Use `screen.fill(0)` to erase the old picture.\n6. `screen.text(text, x, y)` needs text, so change numbers with `str(number)`.\n7. `x` starts at the left, and `y` starts at the top. Each character is 8 pixels wide and\n   8 pixels tall. Keep all the text inside the screen.\n8. The screen keeps its picture until the next `show()`. If people need time to read it,\n   wait after `show()`.",
+        "tool_requests_left": 14,
+        "board_runs_left": 10,
+        "submissions_left": 5,
+        "run_over": false
+      },
+      "tool_seconds": 0.002,
+      "rule": null,
+      "repeat_of": null
+    },
+    {
+      "number": 2,
+      "id": "call_ad77669c753044be870d4eee871bc041",
+      "status": "finished",
+      "tool": "run_on_board",
+      "arguments": {
+        "code": "from machine import I2C, Pin\nimport ssd1306\n\nSDA = 21\nSCL = 22\nwidth = 128\nheight = 64\n\ni2c = I2C(0, sda=Pin(SDA), scl=Pin(SCL))\nscreen = ssd1306.SSD1306_I2C(width, height, i2c)\n\nscreen.fill(0)\nscreen.text('HELLO', 0, 0)\nscreen.show()",
+        "seconds": 10
+      },
+      "repair": false,
+      "model_seconds": 6.758,
+      "temperature": 0.2,
+      "result": {
+        "outcome": "finished",
+        "message": "Output:\n(none)\n\nScreen: \"HELLO\".",
+        "tool_requests_left": 13,
+        "board_runs_left": 9,
+        "submissions_left": 5,
+        "run_over": false
+      },
+      "tool_seconds": 1.539,
+      "rule": null,
+      "repeat_of": null
+    },
+    {
+      "number": 3,
+      "id": "call_680b47ffb8284b99901912cd3426acf1",
+      "status": "finished",
+      "tool": "submit",
+      "arguments": {
+        "code": "from machine import I2C, Pin\nimport ssd1306\n\nSDA = 21\nSCL = 22\nwidth = 128\nheight = 64\n\ni2c = I2C(0, sda=Pin(SDA), scl=Pin(SCL))\nscreen = ssd1306.SSD1306_I2C(width, height, i2c)\n\nscreen.fill(0)\nscreen.text('HELLO', 0, 0)\nscreen.show()"
+      },
+      "repair": false,
+      "model_seconds": 5.57,
+      "temperature": 0.2,
+      "result": {
+        "outcome": "pass",
+        "message": "PASS",
+        "tool_requests_left": 12,
+        "board_runs_left": 8,
+        "submissions_left": 4,
+        "run_over": true
+      },
+      "tool_seconds": 1.589,
+      "rule": null,
+      "repeat_of": null
+    }
+  ],
+  "ended": "2026-12-01T05:36:06"
+}

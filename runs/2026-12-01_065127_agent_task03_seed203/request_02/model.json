@@ -1,0 +1,10 @@
+{
+  "valid": false,
+  "problem": "Your reply was too long, so it was cut off.",
+  "rule": 2,
+  "finish_reason": "length",
+  "temperature": 0.2,
+  "prompt_tokens": 1259,
+  "completion_tokens": 1024,
+  "seconds": 39.298
+}

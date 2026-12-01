@@ -1,0 +1,16 @@
+from machine import I2C, Pin
+import time
+import ssd1306
+
+SDA = 21
+SCL = 22
+i2c = I2C(0, sda=Pin(SDA), scl=Pin(SCL))
+width = 128
+height = 64
+screen = ssd1306.SSD1306_I2C(width, height, i2c)
+
+for num in range(5, -1, -1):
+    screen.fill(0)
+    screen.text(str(num), 50, 24)
+    screen.show()
+    time.sleep(1)

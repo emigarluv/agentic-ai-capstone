@@ -1,0 +1,21 @@
+{
+  "outcome": "wrong_behavior",
+  "message": "FAIL: expected every blink to last about 200 ms (short) or 600 ms (long), saw blink 1 last about 4775 ms",
+  "tool_requests_left": 7,
+  "board_runs_left": 6,
+  "submissions_left": 2,
+  "run_over": false,
+  "seconds": 5.777,
+  "run": {
+    "status": "ok",
+    "lines": [],
+    "error": "",
+    "duration": 5.211270833038725,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

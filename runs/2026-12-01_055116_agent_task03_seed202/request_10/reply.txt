@@ -1,0 +1,36 @@
+The issue is that the `time.sleep_ms` function is not accurate enough for the required timing, leading to the long blink duration.
+
+Here is the corrected program:
+
+```python
+import machine
+import time
+
+# Set up the LED on GPIO 2
+led = machine.Pin(2, machine.Pin.OUT)
+
+# Morse code dictionary
+MORSE_CODE_DICT = {
+    'S': '...', 'O': '---', ' ': ' ',
+    'A': '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.', 'F': '..-.', 'G': '--.', 'H': '....', 'I': '..', 'J': '.---', 'K': '-.-', 'L': '.-..', 'M': '--', 'N': '-.', 'O': '---', 'P': '.--.', 'Q': '--.-', 'R': '.-.', 'S': '...', 'T': '-', 'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-', 'Y': '-.--', 'Z': '--..'
+}
+
+# Function to blink the LED
+def blink_led(duration):
+    led.on()
+    time.sleep_ms(duration)
+    led.off()
+
+# Function to blink a Morse code character
+def blink_morse_char(char):
+    for symbol in MORSE_CODE_DICT[char]:
+        if symbol == '.':
+            blink_led(200)
+        elif symbol == '-':
+            blink_led(600)
+
+# Blink SOS in Morse code
+for char in 'SOS':
+    blink_morse_char(char)
+    blink_led(600)  # Space between characters
+```

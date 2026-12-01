@@ -1,0 +1,54 @@
+{
+  "outcome": "timeout",
+  "message": "TIMEOUT: the program was still running after 15 s.\nOutput:\n1\n2\n3\n4\n5\n6\n7\n8\n\nLED before the timeout: 8 blinks, about 2 seconds apart.",
+  "tool_requests_left": 7,
+  "board_runs_left": 6,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 15.636,
+  "run": {
+    "status": "timeout",
+    "lines": [
+      {
+        "t": 0.22290020796936005,
+        "text": "1"
+      },
+      {
+        "t": 2.2153319159988314,
+        "text": "2"
+      },
+      {
+        "t": 4.217149790958501,
+        "text": "3"
+      },
+      {
+        "t": 6.219718415988609,
+        "text": "4"
+      },
+      {
+        "t": 8.222878915956244,
+        "text": "5"
+      },
+      {
+        "t": 10.216804040945135,
+        "text": "6"
+      },
+      {
+        "t": 12.220031916047446,
+        "text": "7"
+      },
+      {
+        "t": 14.215174791053869,
+        "text": "8"
+      }
+    ],
+    "error": "",
+    "duration": 15.026401333045214,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

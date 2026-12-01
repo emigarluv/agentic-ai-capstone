@@ -1,0 +1,21 @@
+{
+  "started": "2026-12-01T05:02:58",
+  "task": 10,
+  "name": "countdown",
+  "prompt": "Count down from 5 to 0 on the screen. Show one number at a time, 1 second apart.",
+  "timeout": 15,
+  "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+  "seed": 201,
+  "temperature": 0.2,
+  "max_tokens": 1024,
+  "context_size": 32768,
+  "max_attempts": 5,
+  "result": "passed",
+  "outcomes": [
+    "wrong_behavior",
+    "wrong_behavior",
+    "pass"
+  ],
+  "attempts": 3,
+  "error": ""
+}

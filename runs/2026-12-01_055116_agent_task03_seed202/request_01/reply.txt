@@ -1,0 +1,37 @@
+```python
+import time
+
+# Define Morse code for SOS
+SOS = ".... . .-.. .-.. --- / -.. --- -.. / .-- --- .-. .-.. -.."
+
+# Function to blink the LED
+def blink_led(duration):
+    machine.Pin(2, machine.Pin.OUT).on()
+    time.sleep_ms(duration)
+    machine.Pin(2, machine.Pin.OUT).off()
+    time.sleep_ms(200)
+
+# Function to send a Morse code character
+def send_morse_char(char):
+    if char == '.':
+        blink_led(200)
+    elif char == '-':
+        blink_led(600)
+
+# Function to send a Morse code word
+def send_morse_word(word):
+    for char in word:
+        send_morse_char(char)
+        blink_led(200)  # Space between characters
+
+# Function to send a Morse code message
+def send_morse_message(message):
+    for word in message.split(' / '):
+        send_morse_word(word)
+        blink_led(600)  # Space between words
+
+# Send SOS message
+send_morse_message(SOS)
+```
+
+{"name": "run_on_board", "arguments": {"code": "import time\n\n# Define Morse code for SOS\nSOS = \".... . .-.. .-.. --- / -.. --- -.. / .-- --- .-. .-.. -..\"\n\n# Function to blink the LED\ndef blink_led(duration):\n    machine.Pin(2, machine.Pin.OUT).on()\n    time.sleep_ms(duration)\n    machine.Pin(2, machine.Pin.OUT).off()\n    time.sleep_ms(200)\n\n# Function to send a Morse code character\ndef send_morse_char(char):\n    if char == \'.\':\n        blink_led(200)\n    elif char == \'-\':\n        blink_led(600)\n\n# Function to send a Morse code word\ndef send_morse_word(word):\n    for char in word:\n        send_morse_char(char)\n        blink_led(200)  # Space between characters\n\n# Function to send a Morse code message\ndef send_morse_message(message):\n    for word in message.split(' / '):\n        send_morse_word(word)\n        blink_led(600)  # Space between words\n\n# Send SOS message\nsend_morse_message(SOS)\n", "seconds": 15}}

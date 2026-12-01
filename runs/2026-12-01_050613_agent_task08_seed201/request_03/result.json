@@ -1,0 +1,36 @@
+{
+  "outcome": "timeout",
+  "message": "TIMEOUT: the program was still running after 10 s.\nThe task is: Show \"HELLO\" on the screen. Leave it there when the program ends.\nLast output:\n(none)\n\nScreen before the timeout: \"HELLO\".",
+  "tool_requests_left": 12,
+  "board_runs_left": 7,
+  "submissions_left": 4,
+  "run_over": false,
+  "seconds": 10.585,
+  "run": {
+    "status": "timeout",
+    "lines": [],
+    "error": "",
+    "duration": 10.018584124976769,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [
+      {
+        "ms": 56,
+        "texts": []
+      },
+      {
+        "ms": 87,
+        "texts": [
+          [
+            "HELLO",
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

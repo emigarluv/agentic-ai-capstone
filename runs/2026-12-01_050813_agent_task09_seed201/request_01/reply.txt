@@ -1,0 +1,15 @@
+```python
+import machine
+import time
+
+led = machine.Pin(2, machine.Pin.OUT)
+
+for i in range(1, 11):
+    print(i)
+    led.value(1)
+    time.sleep(1)
+    led.value(0)
+    time.sleep(1)
+```
+
+{"name": "run_on_board", "arguments": {"code": "import machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\n\nfor i in range(1, 11):\n    print(i)\n    led.value(1)\n    time.sleep(1)\n    led.value(0)\n    time.sleep(1)", "seconds": 15}}

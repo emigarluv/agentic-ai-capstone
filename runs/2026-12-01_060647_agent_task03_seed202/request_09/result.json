@@ -1,0 +1,12 @@
+{
+  "outcome": "error",
+  "message": "This is a repeat of request 7, which failed. It didn't run again.\nOutput:\nTraceback (most recent call last):\n  File \"<string>\", line 17, in <module>\nNameError: name 'led' isn't defined\n\nLED: 7 blinks, on for about 200, 600, 600, 200, 600, 600, 200 ms.",
+  "tool_requests_left": 6,
+  "board_runs_left": 6,
+  "submissions_left": 4,
+  "run_over": false,
+  "seconds": 0.001,
+  "run": null,
+  "rule": 1,
+  "repeat_of": 7
+}

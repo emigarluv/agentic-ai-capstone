@@ -1,0 +1,25 @@
+The issue with the original program is that it does not include a delay between the blinks, which is necessary to correctly represent the Morse code for "SOS". The fixed program includes the necessary delays to ensure the correct Morse code sequence is displayed.
+
+```python
+import machine
+import time
+
+led = machine.Pin(2, machine.Pin.OUT)
+
+def blink(duration):
+    led.on()
+    time.sleep_ms(duration)
+    led.off()
+    time.sleep_ms(200)  # Delay between blinks
+
+def sos():
+    blink(200)  # dot
+    blink(200)  # dot
+    blink(600)  # dash
+    blink(200)  # dot
+    blink(200)  # dot
+    blink(600)  # dash
+    blink(600)  # dash
+
+sos()
+```

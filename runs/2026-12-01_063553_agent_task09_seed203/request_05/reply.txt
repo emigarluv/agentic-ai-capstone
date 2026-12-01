@@ -1,0 +1,18 @@
+The program caused a timeout because it was using `print` statements, which are slow and can cause the program to hang if the output is not being read in time.
+
+Here is the fixed program:
+
+```python
+import machine
+import time
+
+led = machine.Pin(2, machine.Pin.OUT)
+
+for i in range(1, 11):
+    led.on()
+    time.sleep(1)
+    led.off()
+    time.sleep(1)
+
+print('Done')
+```

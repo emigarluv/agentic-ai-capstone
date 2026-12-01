@@ -1,0 +1,10 @@
+[
+  {
+    "role": "system",
+    "content": "You fix MicroPython programs for an ESP32.\n\nBoard:\n- The built-in LED is on GPIO 2.\n- The 128 x 64 screen uses I2C. SDA is on GPIO 21, and SCL is on GPIO 22. Use it only if the task needs it.\n- Allowed modules: binascii, gc, hashlib, machine, math, micropython, network, random, ssd1306, time.\n- The code runs from RAM. It can't use files or connect to a network."
+  },
+  {
+    "role": "user",
+    "content": "Task: Count down from 5 to 0 on the screen. Show one number at a time, 1 second apart.\n\nThis program failed:\n```python\nimport time\nfrom ssd1306 import SSD1306_I2C\nimport machine\n\ni2c = machine.I2C(scl=machine.Pin(22), sda=machine.Pin(21))\noled = SSD1306_I2C(128, 64, i2c)\n\noled.fill(0)\noled.show()\n\nfor i in range(5, -1, -1):\n    oled.text(str(i), 40, 20)\n    oled.show()\n    time.sleep(1)\n\noled.fill(0)\noled.show()\n```\n\nResult: wrong_behavior\nFAIL: expected the screen to count down from 5 to 0, one number at a time, saw \"5\"\n\nFirst, say in one sentence what caused this result. Then change the program to fix it. Put the whole fixed program in exactly one ```python code block."
+  }
+]

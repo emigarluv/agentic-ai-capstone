@@ -1,0 +1,10 @@
+[
+  {
+    "role": "system",
+    "content": "You fix MicroPython programs for an ESP32.\n\nBoard:\n- The built-in LED is on GPIO 2.\n- The 128 x 64 screen uses I2C. SDA is on GPIO 21, and SCL is on GPIO 22. Use it only if the task needs it.\n- Allowed modules: binascii, gc, hashlib, machine, math, micropython, network, random, ssd1306, time.\n- The code runs from RAM. It can't use files or connect to a network."
+  },
+  {
+    "role": "user",
+    "content": "Task: Blink the LED at 1 Hz for 5 seconds.\n\nThis program failed:\n```python\nimport machine\ntime.sleep_ms(5000)\nled = machine.Pin(2, machine.Pin.OUT)\nfor _ in range(5):\n    led.on()\n    time.sleep_ms(500)\n    led.off()\n    time.sleep_ms(500)\n```\n\nResult: error\nOutput:\nTraceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nNameError: name 'time' isn't defined\n\nLED: no blinks (it never turned on).\n\nHelp you looked up:\n# Control a pin and time what it does\n\n1. Put every import at the top, before any code that uses it. If an error says a name\n   isn't defined, its import may be missing or too low in the program.\n2. `import machine` lets you use `machine.Pin`. `from machine import Pin` lets you use\n   `Pin`. Use the name that matches your import.\n3. Set up an output pin once: `pin = Pin(number, Pin.OUT)`.\n4. `pin.on()` turns the pin on, and `pin.off()` turns it off.\n5. For waits, `import time`. Then use `time.sleep(seconds)` or\n   `time.sleep_ms(milliseconds)`.\n6. A pin stays on or off until your code changes it. A wait doesn't change the pin.\n7. The time on plus the time off is one full cycle.\n8. If you need different lengths, write a function that takes the length as an input.\n9. Turn the pin off before the program ends.\n\nFirst, say in one sentence what caused this result. Then change the program to fix it. Put the whole fixed program in exactly one ```python code block."
+  }
+]

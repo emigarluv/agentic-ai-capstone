@@ -1,0 +1,52 @@
+{
+  "outcome": "timeout",
+  "feedback": "TIMEOUT: the program was still running after 15 s.\nThe task is: Count from 1 to 10. Print each number on its own line and blink the LED once for each number. Start the blinks 1 second apart.\nLast output:\n4\n5\n6\n7\n8\n\nLED before the timeout: 8 blinks, about 2 seconds apart.",
+  "reply": {
+    "finish_reason": "stop",
+    "prompt_tokens": 833,
+    "completion_tokens": 57
+  },
+  "run": {
+    "status": "timeout",
+    "lines": [
+      {
+        "t": 0.2220578750129789,
+        "text": "1"
+      },
+      {
+        "t": 2.2250908749410883,
+        "text": "2"
+      },
+      {
+        "t": 4.219347957987338,
+        "text": "3"
+      },
+      {
+        "t": 6.229490374913439,
+        "text": "4"
+      },
+      {
+        "t": 8.21592841600068,
+        "text": "5"
+      },
+      {
+        "t": 10.228289707913063,
+        "text": "6"
+      },
+      {
+        "t": 12.217242582933977,
+        "text": "7"
+      },
+      {
+        "t": 14.224980833008885,
+        "text": "8"
+      }
+    ],
+    "error": "",
+    "duration": 15.021887957933359,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  }
+}

@@ -1,0 +1,14 @@
+The program caused a timeout because it was printing 'Done' after completing the loop, which is not allowed in the given environment.
+
+```python
+import machine
+import time
+
+led = machine.Pin(2, machine.Pin.OUT)
+
+for i in range(1, 11):
+    led.on()
+    time.sleep(1)
+    led.off()
+    time.sleep(1)
+```

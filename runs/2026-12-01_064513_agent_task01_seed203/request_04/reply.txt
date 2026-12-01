@@ -1,0 +1,13 @@
+The error caused by the program is that the `machine` module is not imported, which is necessary to use the `Pin` class for controlling the LED.
+
+Here is the corrected program:
+
+```python
+import time
+import machine
+
+led = machine.Pin(2, machine.Pin.OUT)
+for i in range(5):
+    print('hello')
+    time.sleep(1)
+```

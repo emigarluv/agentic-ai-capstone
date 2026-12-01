@@ -1,0 +1,19 @@
+{
+  "started": "2026-12-01T05:39:01",
+  "task": 2,
+  "name": "blink",
+  "prompt": "Blink the LED at 1 Hz for 5 seconds.",
+  "timeout": 15,
+  "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+  "seed": 202,
+  "temperature": 0.2,
+  "max_tokens": 1024,
+  "context_size": 32768,
+  "max_attempts": 5,
+  "result": "passed",
+  "outcomes": [
+    "pass"
+  ],
+  "attempts": 1,
+  "error": ""
+}

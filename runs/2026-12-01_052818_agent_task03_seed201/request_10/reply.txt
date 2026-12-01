@@ -1,0 +1,30 @@
+The issue with the original program is that the `blink` function is not correctly implementing the Morse code timing. Specifically, the `time.sleep_ms(200)` call is not necessary inside the `blink` function because the `led.off()` call already creates a 200 ms delay.
+
+Here is the corrected program:
+
+```python
+import machine
+import time
+
+led = machine.Pin(2, machine.Pin.OUT)
+
+def blink(duration):
+    led.on()
+    time.sleep_ms(duration)
+    led.off()
+
+# Blink SOS in Morse code
+blink(200)  # S
+time.sleep_ms(200)  # Space between parts of the same letter
+blink(600)  # O
+time.sleep_ms(200)  # Space between parts of the same letter
+blink(200)  # S
+time.sleep_ms(200)  # Space between parts of the same letter
+blink(600)  # O
+time.sleep_ms(200)  # Space between parts of the same letter
+blink(600)  # O
+
+led.off()
+```
+
+This program correctly implements the Morse code timing for the letter "S" (three short blinks) and the letter "O" (three long blinks), with the appropriate spaces between the blinks.

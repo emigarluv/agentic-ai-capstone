@@ -1,0 +1,21 @@
+{
+  "outcome": "finished",
+  "message": "Output:\n(none)\n\nLED: 10 blinks, about 1 second apart.",
+  "tool_requests_left": 9,
+  "board_runs_left": 7,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 10.856,
+  "run": {
+    "status": "ok",
+    "lines": [],
+    "error": "",
+    "duration": 10.31427933392115,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

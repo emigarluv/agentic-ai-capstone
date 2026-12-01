@@ -1,0 +1,16 @@
+The program caused a timeout because it was running indefinitely without any delay between the LED blinks, leading to an infinite loop.
+
+Here is the fixed program:
+
+```python
+import machine
+import time
+
+led = machine.Pin(2, machine.Pin.OUT)
+
+for i in range(1, 11):
+    led.on()
+    time.sleep(1)
+    led.off()
+    time.sleep(1)
+```

@@ -1,0 +1,10 @@
+[
+  {
+    "role": "system",
+    "content": "You fix MicroPython programs for an ESP32.\n\nBoard:\n- The built-in LED is on GPIO 2.\n- The 128 x 64 screen uses I2C. SDA is on GPIO 21, and SCL is on GPIO 22. Use it only if the task needs it.\n- Allowed modules: binascii, gc, hashlib, machine, math, micropython, network, random, ssd1306, time.\n- The code runs from RAM. It can't use files or connect to a network."
+  },
+  {
+    "role": "user",
+    "content": "Task: Blink SOS in Morse code on the LED one time. Use 200 ms for a short blink and 600 ms for a long blink. Keep the LED off for at least 200 ms between blinks.\n\nThis program failed:\n```python\nimport time\nimport machine\n\n# Morse code for SOS\nSOS = '.-- --- ... -.. --- -.. --.'\n\n# LED pin\nLED_PIN = 2\n\n# Blink durations\nSHORT_BLINK = 200\nLONG_BLINK = 600\nINTER_BLINK = 200\n\n# Initialize LED\nled = machine.Pin(LED_PIN, machine.Pin.OUT)\n\n# Function to blink the LED\ndef blink(duration):\n    led.on()\n    time.sleep_ms(duration)\n    led.off()\n    time.sleep_ms(INTER_BLINK)\n\n# Blink SOS\nfor char in SOS:\n    if char == '.':\n        blink(SHORT_BLINK)\n    elif char == '-':\n        blink(LONG_BLINK)\n\n# Turn off LED\nled.off()\n```\n\nResult: wrong_behavior\nFAIL: expected SOS in Morse code, saw short, long, long, long, long, long, short, short, short, long, short, short, ...\n\nFirst, say in one sentence what caused this result. Then change the program to fix it. Put the whole fixed program in exactly one ```python code block."
+  }
+]

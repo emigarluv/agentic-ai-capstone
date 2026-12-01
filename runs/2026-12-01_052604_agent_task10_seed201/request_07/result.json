@@ -1,0 +1,64 @@
+{
+  "outcome": "wrong_behavior",
+  "message": "FAIL: expected the screen to count down from 5 to 0, one number at a time, saw \"5\"",
+  "tool_requests_left": 8,
+  "board_runs_left": 8,
+  "submissions_left": 4,
+  "run_over": false,
+  "seconds": 7.918,
+  "run": {
+    "status": "ok",
+    "lines": [],
+    "error": "",
+    "duration": 7.289854708011262,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [
+      {
+        "ms": 58,
+        "texts": []
+      },
+      {
+        "ms": 86,
+        "texts": []
+      },
+      {
+        "ms": 116,
+        "texts": [
+          [
+            "5",
+            40,
+            20
+          ]
+        ]
+      },
+      {
+        "ms": 1146,
+        "texts": []
+      },
+      {
+        "ms": 2176,
+        "texts": []
+      },
+      {
+        "ms": 3205,
+        "texts": []
+      },
+      {
+        "ms": 4235,
+        "texts": []
+      },
+      {
+        "ms": 5265,
+        "texts": []
+      },
+      {
+        "ms": 6293,
+        "texts": []
+      }
+    ],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

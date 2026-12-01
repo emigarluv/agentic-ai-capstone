@@ -1,0 +1,21 @@
+{
+  "outcome": "timeout",
+  "message": "TIMEOUT: the program was still running after 10 s.\nOutput:\n(none)\n\nLED before the timeout: 12 blinks, on for about 200, 200, 200, 600, 600, 600, 600, 600, 600, 600, 600, 300 ms.",
+  "tool_requests_left": 7,
+  "board_runs_left": 5,
+  "submissions_left": 3,
+  "run_over": false,
+  "seconds": 10.633,
+  "run": {
+    "status": "timeout",
+    "lines": [],
+    "error": "",
+    "duration": 10.021602332941256,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

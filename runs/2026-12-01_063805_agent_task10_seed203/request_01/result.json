@@ -1,0 +1,86 @@
+{
+  "outcome": "finished",
+  "message": "Output:\n(none)\n\nScreen: \"5\", then \"4\", then \"3\", then \"2\", then \"1\", then \"0\".",
+  "tool_requests_left": 14,
+  "board_runs_left": 9,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 7.75,
+  "run": {
+    "status": "ok",
+    "lines": [],
+    "error": "",
+    "duration": 7.217164000030607,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [
+      {
+        "ms": 58,
+        "texts": []
+      },
+      {
+        "ms": 89,
+        "texts": [
+          [
+            "5",
+            40,
+            20
+          ]
+        ]
+      },
+      {
+        "ms": 1120,
+        "texts": [
+          [
+            "4",
+            40,
+            20
+          ]
+        ]
+      },
+      {
+        "ms": 2150,
+        "texts": [
+          [
+            "3",
+            40,
+            20
+          ]
+        ]
+      },
+      {
+        "ms": 3181,
+        "texts": [
+          [
+            "2",
+            40,
+            20
+          ]
+        ]
+      },
+      {
+        "ms": 4212,
+        "texts": [
+          [
+            "1",
+            40,
+            20
+          ]
+        ]
+      },
+      {
+        "ms": 5242,
+        "texts": [
+          [
+            "0",
+            40,
+            20
+          ]
+        ]
+      }
+    ],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

@@ -1,0 +1,34 @@
+{
+  "outcome": "error",
+  "message": "Output:\nTraceback (most recent call last):\n  File \"<string>\", line 18, in <module>\nNameError: name 'led' isn't defined\n\nLED: 7 blinks, on for about 200, 600, 600, 200, 600, 600, 200 ms.",
+  "tool_requests_left": 2,
+  "board_runs_left": 3,
+  "submissions_left": 3,
+  "run_over": false,
+  "seconds": 5.241,
+  "run": {
+    "status": "error",
+    "lines": [
+      {
+        "t": 4.6441081669181585,
+        "text": "Traceback (most recent call last):"
+      },
+      {
+        "t": 4.644147582934238,
+        "text": "  File \"<string>\", line 18, in <module>"
+      },
+      {
+        "t": 4.644149250001647,
+        "text": "NameError: name 'led' isn't defined"
+      }
+    ],
+    "error": "Traceback (most recent call last):\n  File \"<string>\", line 18, in <module>\nNameError: name 'led' isn't defined",
+    "duration": 4.728224791935645,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

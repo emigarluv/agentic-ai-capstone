@@ -1,0 +1,32 @@
+{
+  "outcome": "wrong_api",
+  "feedback": "Traceback (most recent call last):\n  File \"<string>\", line 5, in <module>\nNameError: name 'machine' isn't defined",
+  "reply": {
+    "finish_reason": "stop",
+    "prompt_tokens": 167,
+    "completion_tokens": 145
+  },
+  "run": {
+    "status": "error",
+    "lines": [
+      {
+        "t": 0.9150315000442788,
+        "text": "Traceback (most recent call last):"
+      },
+      {
+        "t": 0.9150654170662165,
+        "text": "  File \"<string>\", line 5, in <module>"
+      },
+      {
+        "t": 0.9150670840172097,
+        "text": "NameError: name 'machine' isn't defined"
+      }
+    ],
+    "error": "Traceback (most recent call last):\n  File \"<string>\", line 5, in <module>\nNameError: name 'machine' isn't defined",
+    "duration": 0.9812335000606254,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  }
+}

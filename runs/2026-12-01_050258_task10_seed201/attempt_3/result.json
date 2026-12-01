@@ -1,0 +1,88 @@
+{
+  "outcome": "pass",
+  "feedback": "PASS",
+  "reply": {
+    "finish_reason": "stop",
+    "prompt_tokens": 563,
+    "completion_tokens": 154
+  },
+  "run": {
+    "status": "ok",
+    "lines": [],
+    "error": "",
+    "duration": 7.23484012496192,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [
+      {
+        "ms": 57,
+        "texts": []
+      },
+      {
+        "ms": 86,
+        "texts": []
+      },
+      {
+        "ms": 116,
+        "texts": [
+          [
+            "5",
+            40,
+            25
+          ]
+        ]
+      },
+      {
+        "ms": 1146,
+        "texts": [
+          [
+            "4",
+            40,
+            25
+          ]
+        ]
+      },
+      {
+        "ms": 2177,
+        "texts": [
+          [
+            "3",
+            40,
+            25
+          ]
+        ]
+      },
+      {
+        "ms": 3208,
+        "texts": [
+          [
+            "2",
+            40,
+            25
+          ]
+        ]
+      },
+      {
+        "ms": 4238,
+        "texts": [
+          [
+            "1",
+            40,
+            25
+          ]
+        ]
+      },
+      {
+        "ms": 5269,
+        "texts": [
+          [
+            "0",
+            40,
+            25
+          ]
+        ]
+      }
+    ],
+    "screen_problem": ""
+  }
+}

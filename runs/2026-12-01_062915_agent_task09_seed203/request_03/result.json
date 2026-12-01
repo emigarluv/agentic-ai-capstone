@@ -1,0 +1,12 @@
+{
+  "outcome": "blocked",
+  "message": "BLOCKED line 2: machine.time is not allowed. Allowed from machine: I2C, Pin, Timer, unique_id.",
+  "tool_requests_left": 12,
+  "board_runs_left": 9,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 0.002,
+  "run": null,
+  "rule": null,
+  "repeat_of": null
+}

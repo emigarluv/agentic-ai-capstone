@@ -1,0 +1,16 @@
+The program caused a timeout because it was blinking the LED 8 times before the timeout, but it was only supposed to blink 10 times.
+
+Here is the fixed program:
+
+```python
+import machine
+import time
+
+led = machine.Pin(2, machine.Pin.OUT)
+
+for i in range(1, 11):
+    led.on()
+    time.sleep(1)
+    led.off()
+    time.sleep(1)
+```

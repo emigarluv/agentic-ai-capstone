@@ -1,0 +1,1 @@
+{"name": "submit", "arguments": {"code": "from machine import I2C, Pin\nimport ssd1306\n\nSDA = 21\nSCL = 22\nwidth = 128\nheight = 64\n\ni2c = I2C(0, sda=Pin(SDA), scl=Pin(SCL))\nscreen = ssd1306.SSD1306_I2C(width, height, i2c)\n\nscreen.fill(0)\nscreen.text('HELLO', 0, 0)\nscreen.show()"}}
