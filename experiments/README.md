@@ -47,7 +47,8 @@ temperature 0.2 and the same llama-server settings (`-c 8192 -np 1`).
 - **Older feedback:** all of these tests used task 2's old feedback: "expected 5
   blinks, each starting about 1 second after the one before". This explained what
   1 Hz for 5 seconds means, so it gave the models extra help. Task 2 now only
-  repeats the goal and says what the LED did. First-try results aren't affected,
+  repeats the goal and says what the LED did. Its timeout feedback also has a new
+  note about the LED. First-try results aren't affected,
   because feedback comes later. Don't compare these repair results with newer ones.
   Running `compare.py` again will use the new feedback and replace any saved
   results with the same file name.

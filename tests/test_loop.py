@@ -184,6 +184,16 @@ class LoopTest(unittest.TestCase):
         self.assertTrue(any(text.endswith("\n.#") for text in self.shown))
         self.assertNotIn("led", self.read_json(result, "attempt_1/result.json")["run"])
 
+    def test_timeout_feedback_says_what_the_led_did(self):
+        task = dataclasses.replace(TASK, watch_led=True)
+        run = RunResult(runner.TIMEOUT, [OutputLine(0, "tag PIN:0 0"), OutputLine(0, "tag PIN:0 50")],
+                        duration=0.3, recovery=runner.SOFT_RESET)
+        with patch.object(wrapper, "wrap", return_value=("program", "tag")):
+            self.solve([REPLY] * 5, [run] + [board_run(runner.TIMEOUT)] * 4, task)
+        self.assertIn("Last output:\n(none)\n\nLED before the timeout: no blinks "
+                      "(it never turned on).", self.model.conversations[1][3]["content"])
+        self.assertNotIn("LED before", self.model.conversations[2][5]["content"])  # no readings
+
     def test_missing_led_readings_are_not_counted_and_cannot_pass(self):
         task = dataclasses.replace(TASK, watch_led=True)
         result = self.solve([REPLY], [board_run()], task)  # correct output, but no readings
@@ -223,7 +233,7 @@ class LoopTest(unittest.TestCase):
     # --- The safety rule ---
 
     def test_only_the_loop_gives_code_to_the_runner(self):
-        files = [PROJECT / "run_task.py", *PROJECT.glob("harness/*.py"), *PROJECT.glob("tasks/*.py")]
+        files = [PROJECT / "run_task.py", PROJECT / "mcp_server.py", *PROJECT.glob("harness/*.py"), *PROJECT.glob("tasks/*.py")]
         users = {f.name: f.read_text().count("run_code(") for f in files if f.name != "runner.py"}
         self.assertEqual({name: n for name, n in users.items() if n}, {"loop.py": 1})
 

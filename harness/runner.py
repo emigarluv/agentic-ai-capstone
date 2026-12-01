@@ -127,6 +127,7 @@ def _execute(code: str, timeout: float) -> RunResult:
         proc = subprocess.Popen(
             _mpremote("soft-reset", "+", "exec", f"print('{ready_line}')",
                       "+", "run", str(script)),
+            stdin=subprocess.DEVNULL,  # don't read messages meant for the MCP server
             stdout=subprocess.PIPE,
             stderr=stderr,
             start_new_session=True,  # Ctrl-C goes to the harness, which then cleans up
@@ -193,6 +194,7 @@ def _soft_reset_and_check() -> bool:
     try:
         done = subprocess.run(
             _mpremote("soft-reset", "+", "exec", cleanup),
+            stdin=subprocess.DEVNULL,
             capture_output=True,
             timeout=config.RESET_TIMEOUT,
         )

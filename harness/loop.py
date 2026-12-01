@@ -17,7 +17,7 @@ from harness.runlog import RunLog
 from harness.runner import RunResult
 from harness.safety import SafetyResult
 from tasks.base import Task
-from tasks.led import draw
+from tasks.led import draw, led_note
 
 # How one attempt can end.
 PASS = "pass"
@@ -55,7 +55,7 @@ class TaskResult:
     folder: str = ""  # where the evidence is saved
 
 
-# --- Running and judging code. V2 can turn these two functions into tools. ---
+# --- Running and judging code. The tools in tools.py use these two functions. ---
 
 def run_safely(code: str, timeout: float,
                watch_led: bool = False) -> tuple[SafetyResult, RunResult | None]:
@@ -80,8 +80,10 @@ def judge(task: Task, checked: SafetyResult, run: RunResult | None) -> tuple[str
         return HARNESS_ERROR, run.error
     if run.status == runner.TIMEOUT:
         last_lines = "\n".join(line.text for line in run.lines[-5:]) or "(none)"
-        return TIMEOUT, (f"TIMEOUT: the program was still running after {task.timeout:g} s.\n"
-                         f"Last output:\n{last_lines}")
+        feedback = (f"TIMEOUT: the program was still running after {task.timeout:g} s.\n"
+                    f"Last output:\n{last_lines}")
+        note = led_note(run)
+        return TIMEOUT, f"{feedback}\n\n{note}" if note else feedback
     if run.status == runner.ERROR:
         return _error_outcome(run.error), run.error
 
@@ -170,7 +172,7 @@ def _run_attempts(task: Task, model: Model, log: RunLog,
                          f"{config.SPY_EVERY_MS} ms) ---\n{draw(run.led) or '(no readings)'}")
             outcome, feedback = judge(task, checked, run)
 
-        feedback = _shorten(feedback)
+        feedback = shorten(feedback)
         log.save(f"{folder}/result.json", {
             "outcome": outcome,
             "feedback": feedback,
@@ -208,7 +210,7 @@ def _run_details(run: RunResult | None) -> dict | None:
     return details
 
 
-def _shorten(text: str) -> str:
+def shorten(text: str) -> str:
     """Cut the middle out of long feedback. The start and end matter most."""
     if len(text) <= MAX_FEEDBACK:
         return text

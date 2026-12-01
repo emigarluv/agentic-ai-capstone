@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from harness import config, runner, wrapper
 from harness.runner import LedReading, OutputLine, RunResult
-from tasks.led import Blink, find_blinks
+from tasks.led import Blink, find_blinks, led_note
 
 TAG = "3f9a1c0e"
 
@@ -203,6 +203,61 @@ class FindBlinksTest(unittest.TestCase):
                 readings = [LedReading(i * 50, int(c == "#")) for i, c in enumerate(drawing)]
                 self.assertEqual(find_blinks(readings), blinks)
         self.assertEqual(Blink(50, 150).length, 100)
+
+
+class LedNoteTest(unittest.TestCase):
+    def run_with(self, *lengths, status=runner.OK, **fields):
+        """Make readings that start off, then turn on and off for these lengths in ms."""
+        values = [0]
+        for i, length in enumerate(lengths):
+            values += [(i + 1) % 2] * (length // 50)
+        readings = [LedReading(i * 50, value) for i, value in enumerate(values)]
+        return RunResult(status, led=readings, **fields)
+
+    def test_says_what_the_led_did(self):
+        sos = [n for on in (200, 200, 200, 600, 600, 600, 200, 200, 200) for n in (on, 200)]
+        uneven = [200, 200, 200, 600] * 7
+        cases = {
+            "LED: no blinks (it never turned on).": [0, 500],
+            "LED: 1 blink, on for about 0.5 seconds.": [500, 500],
+            "LED: 5 blinks, about 1 second apart.": [500, 500] * 5,
+            "LED: 5 blinks, about 2 seconds apart.": [1000, 1000] * 5,
+            "LED: 10 blinks, about 0.5 seconds apart.": [250, 250] * 10,
+            "LED: 9 blinks, on for about 200, 200, 200, 600, 600, 600, 200, 200, 200 ms.": sos,
+            "LED: 14 blinks, on for about " + ", ".join(["200"] * 12) + ", ... ms.": uneven,
+        }
+        for note, lengths in cases.items():
+            with self.subTest(note):
+                self.assertEqual(led_note(self.run_with(*lengths)), note)
+
+    def test_rounds_to_the_time_between_readings(self):
+        run = self.run_with(*[500, 500] * 5)
+        for reading in run.led[15:]:
+            reading.ms += 20
+        self.assertEqual(led_note(run), "LED: 5 blinks, about 1 second apart.")
+
+        run = self.run_with(200, 200, 600, 200, 200, 600)
+        for reading in run.led[10:]:
+            reading.ms += 7
+        self.assertEqual(led_note(run), "LED: 3 blinks, on for about 200, 600, 200 ms.")
+
+    def test_says_when_the_run_timed_out(self):
+        run = self.run_with(*[500, 500] * 15, status=runner.TIMEOUT, duration=15.3)
+        self.assertEqual(led_note(run), "LED before the timeout: 15 blinks, about 1 second apart.")
+
+    def test_leaves_out_readings_that_cannot_be_trusted(self):
+        gap = self.run_with(500, 500)
+        gap.led[5:] = [LedReading(r.ms + 101, r.value) for r in gap.led[5:]]
+        cases = {
+            "not watched": RunResult(runner.OK),
+            "a gap that is too long": gap,
+            "a problem the harness found": self.run_with(500, led_problem="lost readings"),
+            "stopped long before the timeout":
+                self.run_with(500, 500, status=runner.TIMEOUT, duration=2.1),
+        }
+        for name, run in cases.items():
+            with self.subTest(name):
+                self.assertEqual(led_note(run), "")
 
 
 if __name__ == "__main__":

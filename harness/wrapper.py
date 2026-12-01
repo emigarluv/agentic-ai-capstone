@@ -86,6 +86,11 @@ def _find_problem(readings: list[LedReading], count: int | None) -> str:
         return "The pin spy didn't finish, so the LED can't be checked."
     if len(readings) != count:
         return f"The pin spy sent {count} readings, but {len(readings)} arrived."
+    return find_gap(readings)
+
+
+def find_gap(readings: list[LedReading]) -> str:
+    """Describe the first gap that is too long, or return "" if there isn't one."""
     for first, second in zip(readings, readings[1:]):
         gap = second.ms - first.ms
         if not 0 <= gap <= config.SPY_MAX_GAP_MS:

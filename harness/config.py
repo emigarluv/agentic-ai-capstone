@@ -22,6 +22,7 @@ ALLOWED_TIMERS = (0, 1, 2)
 SPY_TIMER = 3
 SPY_EVERY_MS = 50
 SPY_MAX_GAP_MS = 150
+SPY_MAX_END_GAP_MS = 1000  # from the last reading to a timeout, including time to send the code
 
 # Time limits in seconds. Each task sets its own limit for the model's code;
 # these two cover the harness's own work.
@@ -36,5 +37,7 @@ TEMPERATURE = 0.2
 MAX_TOKENS = 1024    # longest reply allowed, so a rambling model can't run forever
 DEFAULT_SEED = 42
 
-MAX_ATTEMPTS = 5
+MAX_ATTEMPTS = 5      # also how many times the tool agent can use submit
+MAX_BOARD_RUNS = 10   # for the tool agent. This includes runs by submit.
+MAX_RUN_SECONDS = 15  # longest time for run_on_board
 RUNS_DIR = Path(__file__).resolve().parent.parent / "runs"
