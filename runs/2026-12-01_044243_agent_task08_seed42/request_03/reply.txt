@@ -1,0 +1,1 @@
+{"name": "submit", "arguments": {"code": "import ssd1306\nimport machine\nimport time\n\ni2c = machine.I2C(scl=machine.Pin(22), sda=machine.Pin(21))\ndev = ssd1306.SSD1306_I2C(128, 64, i2c)\ndev.fill(0)\ndev.text('HELLO', 0, 0)\ndev.show()\n\nwhile True:\n    time.sleep(1)"}}

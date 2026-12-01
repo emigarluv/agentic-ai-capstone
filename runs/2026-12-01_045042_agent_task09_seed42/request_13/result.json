@@ -1,0 +1,62 @@
+{
+  "outcome": "wrong_behavior",
+  "message": "FAIL: expected the blinks to start 1 second apart, saw 1.20 seconds between blinks 1 and 2",
+  "tool_requests_left": 2,
+  "board_runs_left": 1,
+  "submissions_left": 1,
+  "run_over": false,
+  "seconds": 12.898,
+  "run": {
+    "status": "ok",
+    "lines": [
+      {
+        "t": 0.23543541703838855,
+        "text": "1"
+      },
+      {
+        "t": 1.4396019170526415,
+        "text": "2"
+      },
+      {
+        "t": 2.6402266250224784,
+        "text": "3"
+      },
+      {
+        "t": 3.831770042073913,
+        "text": "4"
+      },
+      {
+        "t": 5.040102875092998,
+        "text": "5"
+      },
+      {
+        "t": 6.238487499998882,
+        "text": "6"
+      },
+      {
+        "t": 7.434545750031248,
+        "text": "7"
+      },
+      {
+        "t": 8.63587766699493,
+        "text": "8"
+      },
+      {
+        "t": 9.844771042000502,
+        "text": "9"
+      },
+      {
+        "t": 11.041257917066105,
+        "text": "10"
+      }
+    ],
+    "error": "",
+    "duration": 12.303780292044394,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

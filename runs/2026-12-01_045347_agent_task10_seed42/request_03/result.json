@@ -1,0 +1,12 @@
+{
+  "outcome": "finished",
+  "message": "# Write loops that end\n\n1. If you know how many times to repeat something, use `for` with `range(count)`.\n2. `range(start, stop)` doesn't include `stop`.\n3. Every `while` loop needs a condition that will become false, or a `break` it will\n   reach. The program must end by itself.\n4. Change the value in the condition inside the loop.\n5. Add up all the waits in the loop. The total must fit within the time limit.\n\n# Use less memory\n\n1. Use or print each value as you get it. Don't save them all in a list unless you need\n   them later.\n2. Don't make text longer and longer inside a loop.\n3. Create things such as pins once, before the loop.",
+  "tool_requests_left": 12,
+  "board_runs_left": 9,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 0.002,
+  "run": null,
+  "rule": null,
+  "repeat_of": null
+}

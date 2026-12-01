@@ -1,0 +1,34 @@
+{
+  "outcome": "error",
+  "message": "Output:\nTraceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nNameError: name 'time' isn't defined\n\nLED: no blinks (it never turned on).",
+  "tool_requests_left": 5,
+  "board_runs_left": 0,
+  "submissions_left": 5,
+  "run_over": true,
+  "seconds": 0.898,
+  "run": {
+    "status": "error",
+    "lines": [
+      {
+        "t": 0.24492691701743752,
+        "text": "Traceback (most recent call last):"
+      },
+      {
+        "t": 0.244973250082694,
+        "text": "  File \"<string>\", line 2, in <module>"
+      },
+      {
+        "t": 0.24497562507167459,
+        "text": "NameError: name 'time' isn't defined"
+      }
+    ],
+    "error": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nNameError: name 'time' isn't defined",
+    "duration": 0.34364341699983925,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

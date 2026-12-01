@@ -1,0 +1,26 @@
+{
+  "outcome": "timeout",
+  "message": "TIMEOUT: the program was still running after 15 s.\nOutput:\n1\n\nLED before the timeout: no blinks (it never turned on).",
+  "tool_requests_left": 9,
+  "board_runs_left": 7,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 15.656,
+  "run": {
+    "status": "timeout",
+    "lines": [
+      {
+        "t": 0.23339891608338803,
+        "text": "1"
+      }
+    ],
+    "error": "",
+    "duration": 15.024351291009225,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

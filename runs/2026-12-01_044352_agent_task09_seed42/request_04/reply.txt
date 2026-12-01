@@ -1,0 +1,15 @@
+The result was blocked because `machine.time()` is not allowed. The fixed program uses `time.sleep()` instead of `machine.time()` for timing. Here is the corrected program:
+
+```python
+import machine
+import time
+
+led = machine.Pin(2, machine.Pin.OUT)
+
+for i in range(1, 11):
+    print(i)
+    led.on()
+    time.sleep(1)
+    led.off()
+    time.sleep(1)
+```

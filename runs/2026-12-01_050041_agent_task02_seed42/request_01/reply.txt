@@ -1,0 +1,3 @@
+```json
+{"name": "run_on_board", "arguments": {"code": "import machine\ntime.sleep(5)\nled = machine.Pin(2, machine.Pin.OUT)\nfor _ in range(5):\n    led.value(1)\n    time.sleep(0.5)\n    led.value(0)\n    time.sleep(0.5)", "seconds": 10}}
+```

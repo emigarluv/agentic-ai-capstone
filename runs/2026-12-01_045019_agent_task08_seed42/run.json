@@ -1,0 +1,109 @@
+{
+  "started": "2026-12-01T04:50:19",
+  "kind": "agent",
+  "task": 8,
+  "name": "screen_hello",
+  "prompt": "Show \"HELLO\" on the screen. Leave it there when the program ends.",
+  "timeout": 10,
+  "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+  "seed": 42,
+  "temperature": 0.2,
+  "setup": "D",
+  "tools": [
+    "run_on_board",
+    "submit",
+    "search_docs",
+    "load_skill"
+  ],
+  "recovery": true,
+  "recovery_temperature": 0.7,
+  "max_tokens": 1024,
+  "context_size": 32768,
+  "limits": {
+    "tool_requests": 15,
+    "board_runs": 10,
+    "submissions": 5
+  },
+  "used": {
+    "tool_requests": 3,
+    "board_runs": 2,
+    "submissions": 1
+  },
+  "prompts": 3,
+  "result": "passed",
+  "ended_by": "pass",
+  "error": "",
+  "requests": [
+    {
+      "number": 1,
+      "id": "call_b2cc9d8a27724a3aa8ba2e4fe8a7b04f",
+      "status": "finished",
+      "tool": "load_skill",
+      "arguments": {
+        "name": "oled-display"
+      },
+      "repair": false,
+      "model_seconds": 0.823,
+      "temperature": 0.2,
+      "result": {
+        "outcome": "finished",
+        "message": "# Use the screen\n\n1. Import `I2C` and `Pin` from `machine`, and import `ssd1306`.\n2. Set up I2C once. Give `sda=` and `scl=` the board's screen pins:\n   `i2c = I2C(0, sda=Pin(SDA), scl=Pin(SCL))`. Use the pin numbers for `SDA` and `SCL`.\n3. Set up the screen once: `screen = ssd1306.SSD1306_I2C(width, height, i2c)`.\n4. Drawing only changes a picture in memory. Call `screen.show()` to send the picture\n   to the screen. Call it again after each change.\n5. New drawings go on top of old ones. Use `screen.fill(0)` to erase the old picture.\n6. `screen.text(text, x, y)` needs text, so change numbers with `str(number)`.\n7. `x` starts at the left, and `y` starts at the top. Each character is 8 pixels wide and\n   8 pixels tall. Keep all the text inside the screen.\n8. The screen keeps its picture until the next `show()`. If people need time to read it,\n   wait after `show()`.",
+        "tool_requests_left": 14,
+        "board_runs_left": 10,
+        "submissions_left": 5,
+        "run_over": false
+      },
+      "tool_seconds": 0.001,
+      "rule": null,
+      "repeat_of": null
+    },
+    {
+      "number": 2,
+      "id": "call_b9b3dc4b73e2452faf6a8ef4f125240e",
+      "status": "finished",
+      "tool": "run_on_board",
+      "arguments": {
+        "code": "from machine import I2C, Pin\nimport ssd1306\n\n# Set up I2C\ni2c = I2C(0, sda=Pin(21), scl=Pin(22))\n\n# Set up the screen\nscreen = ssd1306.SSD1306_I2C(128, 64, i2c)\n\n# Clear the screen\nscreen.fill(0)\n\n# Show 'HELLO' on the screen\nscreen.text('HELLO', 0, 0)\n\n# Send the picture to the screen\nscreen.show()",
+        "seconds": 10
+      },
+      "repair": false,
+      "model_seconds": 7.199,
+      "temperature": 0.2,
+      "result": {
+        "outcome": "finished",
+        "message": "Output:\n(none)\n\nScreen: \"HELLO\".",
+        "tool_requests_left": 13,
+        "board_runs_left": 9,
+        "submissions_left": 5,
+        "run_over": false
+      },
+      "tool_seconds": 1.631,
+      "rule": null,
+      "repeat_of": null
+    },
+    {
+      "number": 3,
+      "id": "call_391995bea5ef4fdca21d16c1057c3599",
+      "status": "finished",
+      "tool": "submit",
+      "arguments": {
+        "code": "from machine import I2C, Pin\nimport ssd1306\n\n# Set up I2C\ni2c = I2C(0, sda=Pin(21), scl=Pin(22))\n\n# Set up the screen\nscreen = ssd1306.SSD1306_I2C(128, 64, i2c)\n\n# Clear the screen\nscreen.fill(0)\n\n# Show 'HELLO' on the screen\nscreen.text('HELLO', 0, 0)\n\n# Send the picture to the screen\nscreen.show()"
+      },
+      "repair": false,
+      "model_seconds": 6.069,
+      "temperature": 0.2,
+      "result": {
+        "outcome": "pass",
+        "message": "PASS",
+        "tool_requests_left": 12,
+        "board_runs_left": 8,
+        "submissions_left": 4,
+        "run_over": true
+      },
+      "tool_seconds": 1.533,
+      "rule": null,
+      "repeat_of": null
+    }
+  ],
+  "ended": "2026-12-01T04:50:41"
+}

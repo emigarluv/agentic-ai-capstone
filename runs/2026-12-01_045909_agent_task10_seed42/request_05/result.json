@@ -1,0 +1,90 @@
+{
+  "outcome": "pass",
+  "message": "PASS",
+  "tool_requests_left": 10,
+  "board_runs_left": 7,
+  "submissions_left": 4,
+  "run_over": true,
+  "seconds": 7.825,
+  "run": {
+    "status": "ok",
+    "lines": [],
+    "error": "",
+    "duration": 7.2253507090499625,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [
+      {
+        "ms": 57,
+        "texts": []
+      },
+      {
+        "ms": 85,
+        "texts": []
+      },
+      {
+        "ms": 115,
+        "texts": [
+          [
+            "5",
+            40,
+            24
+          ]
+        ]
+      },
+      {
+        "ms": 1146,
+        "texts": [
+          [
+            "4",
+            40,
+            24
+          ]
+        ]
+      },
+      {
+        "ms": 2177,
+        "texts": [
+          [
+            "3",
+            40,
+            24
+          ]
+        ]
+      },
+      {
+        "ms": 3207,
+        "texts": [
+          [
+            "2",
+            40,
+            24
+          ]
+        ]
+      },
+      {
+        "ms": 4238,
+        "texts": [
+          [
+            "1",
+            40,
+            24
+          ]
+        ]
+      },
+      {
+        "ms": 5269,
+        "texts": [
+          [
+            "0",
+            40,
+            24
+          ]
+        ]
+      }
+    ],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

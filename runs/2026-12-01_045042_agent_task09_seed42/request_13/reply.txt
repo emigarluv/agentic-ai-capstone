@@ -1,0 +1,23 @@
+The issue with the original program is that the `blink_led` function blinks the LED too quickly, causing the LED to appear on continuously rather than blinking once per number. Additionally, the `time.sleep_ms(1000)` call in the main loop is unnecessary because the `blink_led` function already handles the timing.
+
+Here is the corrected program:
+
+```python
+import machine
+import time
+
+def blink_led(times):
+    led = machine.Pin(2, machine.Pin.OUT)
+    for _ in range(times):
+        led.on()
+        time.sleep_ms(100)
+        led.off()
+        time.sleep_ms(100)
+
+for i in range(1, 11):
+    print(i)
+    blink_led(1)
+    time.sleep_ms(1000)
+```
+
+In this corrected version, the `blink_led` function blinks the LED once for each number, and the main loop waits for 1 second between each number.

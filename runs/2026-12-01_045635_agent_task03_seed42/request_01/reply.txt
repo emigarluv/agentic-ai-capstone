@@ -1,0 +1,29 @@
+{"name": "run_on_board", "arguments": {"code": """
+import time
+
+def blink(duration):
+    machine.Pin(2, machine.Pin.OUT).on()
+    time.sleep_ms(duration)
+    machine.Pin(2, machine.Pin.OUT).off()
+    time.sleep_ms(200)
+
+def morse_code(message):
+    dot = 200
+    dash = 600
+    space = 200
+
+    morse_dict = {
+        'S': [dot, dot, dot],
+        'O': [dash, dash, dash],
+        ' ': [space]
+    }
+
+    for char in message.upper():
+        if char in morse_dict:
+            for part in morse_dict[char]:
+                blink(part)
+        else:
+            blink(space)
+
+morse_code("SOS")
+""", "seconds": 15}}

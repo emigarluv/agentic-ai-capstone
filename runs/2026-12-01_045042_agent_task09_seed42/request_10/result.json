@@ -1,0 +1,62 @@
+{
+  "outcome": "wrong_behavior",
+  "message": "FAIL: expected one LED blink for each number, saw 2 blink(s)",
+  "tool_requests_left": 5,
+  "board_runs_left": 3,
+  "submissions_left": 3,
+  "run_over": false,
+  "seconds": 11.081,
+  "run": {
+    "status": "ok",
+    "lines": [
+      {
+        "t": 0.23006525007076561,
+        "text": "1"
+      },
+      {
+        "t": 1.2597992080263793,
+        "text": "2"
+      },
+      {
+        "t": 2.269345333101228,
+        "text": "3"
+      },
+      {
+        "t": 3.2941098330775276,
+        "text": "4"
+      },
+      {
+        "t": 4.32301475002896,
+        "text": "5"
+      },
+      {
+        "t": 5.338607792044058,
+        "text": "6"
+      },
+      {
+        "t": 6.364473666995764,
+        "text": "7"
+      },
+      {
+        "t": 7.37895079201553,
+        "text": "8"
+      },
+      {
+        "t": 8.400699500110932,
+        "text": "9"
+      },
+      {
+        "t": 9.420525500085205,
+        "text": "10"
+      }
+    ],
+    "error": "",
+    "duration": 10.502761667012237,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

@@ -1,0 +1,36 @@
+{
+  "started": "2026-12-01T04:34:26",
+  "kind": "agent",
+  "task": 1,
+  "name": "hello",
+  "prompt": "Print \"hello\" 5 times, 1 second apart.",
+  "timeout": 10,
+  "model": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+  "seed": 42,
+  "temperature": 0.2,
+  "setup": "A",
+  "tools": [
+    "run_on_board",
+    "submit"
+  ],
+  "recovery": true,
+  "recovery_temperature": 0.7,
+  "max_tokens": 1024,
+  "context_size": 32768,
+  "limits": {
+    "tool_requests": 15,
+    "board_runs": 10,
+    "submissions": 5
+  },
+  "used": {
+    "tool_requests": 0,
+    "board_runs": 0,
+    "submissions": 0
+  },
+  "prompts": 0,
+  "result": "unused",
+  "ended_by": "never_started",
+  "error": "",
+  "requests": [],
+  "ended": "2026-12-01T04:34:31"
+}

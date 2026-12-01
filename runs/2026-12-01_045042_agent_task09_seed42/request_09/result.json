@@ -1,0 +1,62 @@
+{
+  "outcome": "finished",
+  "message": "Output:\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n\nLED: 2 blinks, about 5.1 seconds apart.",
+  "tool_requests_left": 6,
+  "board_runs_left": 4,
+  "submissions_left": 4,
+  "run_over": false,
+  "seconds": 11.081,
+  "run": {
+    "status": "ok",
+    "lines": [
+      {
+        "t": 0.22821829200256616,
+        "text": "1"
+      },
+      {
+        "t": 1.2483017080230638,
+        "text": "2"
+      },
+      {
+        "t": 2.282374667003751,
+        "text": "3"
+      },
+      {
+        "t": 3.2887790420791134,
+        "text": "4"
+      },
+      {
+        "t": 4.321353500010446,
+        "text": "5"
+      },
+      {
+        "t": 5.338528208085336,
+        "text": "6"
+      },
+      {
+        "t": 6.36331229202915,
+        "text": "7"
+      },
+      {
+        "t": 7.377501792041585,
+        "text": "8"
+      },
+      {
+        "t": 8.396026625065133,
+        "text": "9"
+      },
+      {
+        "t": 9.412926250020973,
+        "text": "10"
+      }
+    ],
+    "error": "",
+    "duration": 10.503350042039528,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

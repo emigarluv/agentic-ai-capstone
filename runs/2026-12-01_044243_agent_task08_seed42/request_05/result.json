@@ -1,0 +1,36 @@
+{
+  "outcome": "pass",
+  "message": "PASS",
+  "tool_requests_left": 10,
+  "board_runs_left": 6,
+  "submissions_left": 2,
+  "run_over": true,
+  "seconds": 1.56,
+  "run": {
+    "status": "ok",
+    "lines": [],
+    "error": "",
+    "duration": 1.0070155840367079,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [
+      {
+        "ms": 51,
+        "texts": []
+      },
+      {
+        "ms": 82,
+        "texts": [
+          [
+            "HELLO",
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

@@ -1,0 +1,21 @@
+{
+  "outcome": "wrong_behavior",
+  "message": "FAIL: expected SOS in Morse code, saw long, short, short, long, short, short, long, short, short",
+  "tool_requests_left": 9,
+  "board_runs_left": 6,
+  "submissions_left": 3,
+  "run_over": false,
+  "seconds": 5.733,
+  "run": {
+    "status": "ok",
+    "lines": [],
+    "error": "",
+    "duration": 5.122078499989584,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

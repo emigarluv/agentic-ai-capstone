@@ -1,0 +1,62 @@
+{
+  "outcome": "finished",
+  "message": "Output:\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n\nLED: 11 blinks, on for about 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 ms.",
+  "tool_requests_left": 8,
+  "board_runs_left": 6,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 12.058,
+  "run": {
+    "status": "ok",
+    "lines": [
+      {
+        "t": 0.22849545802455395,
+        "text": "1"
+      },
+      {
+        "t": 1.2597310830606148,
+        "text": "2"
+      },
+      {
+        "t": 2.3009150000289083,
+        "text": "3"
+      },
+      {
+        "t": 3.356813541962765,
+        "text": "4"
+      },
+      {
+        "t": 4.440474458038807,
+        "text": "5"
+      },
+      {
+        "t": 5.5391270000254735,
+        "text": "6"
+      },
+      {
+        "t": 6.65228991699405,
+        "text": "7"
+      },
+      {
+        "t": 7.798961207969114,
+        "text": "8"
+      },
+      {
+        "t": 8.958995542023331,
+        "text": "9"
+      },
+      {
+        "t": 10.143077125074342,
+        "text": "10"
+      }
+    ],
+    "error": "",
+    "duration": 11.45331166696269,
+    "recovery": "soft_reset",
+    "led_problem": "",
+    "screens": [],
+    "screen_problem": ""
+  },
+  "rule": null,
+  "repeat_of": null
+}

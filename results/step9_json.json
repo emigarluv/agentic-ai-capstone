@@ -1,0 +1,60 @@
+[
+  {
+    "system": "A",
+    "task": 3,
+    "setup": "A",
+    "seed": 42,
+    "recovery": true,
+    "result": "failed",
+    "ended_by": "tool_requests",
+    "first_submission_pass": false,
+    "repaired": false,
+    "tool_requests": 15,
+    "board_runs": 1,
+    "submissions": 0,
+    "invalid_replies": 2,
+    "tools_used": {
+      "run_on_board": 13
+    },
+    "repair_prompts": 13,
+    "fixed": false,
+    "rules_used": {
+      "2": 1,
+      "1": 12
+    },
+    "model_seconds": 131.7,
+    "tool_seconds": 15.7,
+    "folder": "2026-12-01_045635_agent_task03_seed42",
+    "total_seconds": 154.1,
+    "code": "849bf92bbcaa"
+  },
+  {
+    "system": "A",
+    "task": 10,
+    "setup": "A",
+    "seed": 42,
+    "recovery": true,
+    "result": "passed",
+    "ended_by": "pass",
+    "first_submission_pass": true,
+    "repaired": false,
+    "tool_requests": 5,
+    "board_runs": 3,
+    "submissions": 1,
+    "invalid_replies": 2,
+    "tools_used": {
+      "run_on_board": 2,
+      "submit": 1
+    },
+    "repair_prompts": 2,
+    "fixed": true,
+    "rules_used": {
+      "2": 1
+    },
+    "model_seconds": 35.7,
+    "tool_seconds": 17.2,
+    "folder": "2026-12-01_045909_agent_task10_seed42",
+    "total_seconds": 59.6,
+    "code": "849bf92bbcaa"
+  }
+]

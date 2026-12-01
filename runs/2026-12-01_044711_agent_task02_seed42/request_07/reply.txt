@@ -1,0 +1,1 @@
+{"name": "submit", "arguments": {"code": "import machine\nimport time\n\nled = machine.Pin(2, machine.Pin.OUT)\nfor _ in range(5):\n    led.on()\n    time.sleep_ms(500)\n    led.off()\n    time.sleep_ms(500)\n"}}

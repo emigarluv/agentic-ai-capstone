@@ -1,0 +1,10 @@
+{
+  "valid": false,
+  "problem": "The JSON isn't valid: Expecting ',' delimiter (line 1, column 50).",
+  "rule": null,
+  "finish_reason": "stop",
+  "temperature": 0.2,
+  "prompt_tokens": 640,
+  "completion_tokens": 140,
+  "seconds": 5.07
+}

@@ -1,0 +1,17 @@
+The program failed because it was stuck in an infinite loop due to the lack of a delay between the `print` and `led` operations, causing the ESP32 to run out of resources and eventually time out.
+
+Here's the fixed program:
+
+```python
+import machine
+import time
+
+led = machine.Pin(2, machine.Pin.OUT)
+
+for i in range(1, 11):
+    print(i)
+    led.on()
+    time.sleep(1)
+    led.off()
+    time.sleep(1)
+```

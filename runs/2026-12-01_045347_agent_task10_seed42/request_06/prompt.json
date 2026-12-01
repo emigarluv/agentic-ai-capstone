@@ -1,0 +1,42 @@
+[
+  {
+    "role": "system",
+    "content": "You write MicroPython code for an ESP32 to complete the user's task.\n\nBoard:\n- The built-in LED is on GPIO 2.\n- The 128 x 64 screen uses I2C. SDA is on GPIO 21, and SCL is on GPIO 22. Use it only if the task needs it.\n- Allowed modules: binascii, gc, hashlib, machine, math, micropython, network, random, ssd1306, time.\n- The code runs from RAM. It can't use files or connect to a network.\n\nTools:\n- Use run_on_board to test code. It doesn't grade the code.\n- Use submit to grade your final code. Only a submission can pass the task.\n- Send the whole program every time. Nothing is kept from earlier programs.\n- Read each result before you choose the next action.\n\nReplies:\n- Every reply must be exactly one tool request, with no other text.\n- Keep using tools until the run is over.\n\nTools:\n{\"name\": \"run_on_board\", \"description\": \"Test MicroPython code on the ESP32. This doesn't grade the code.\\n\\nInputs:\\ncode: the whole program to run\\nseconds: the time limit, from 1 to 15. The program stops if it reaches the limit.\\n\\nReturns the outcome, which is finished, error, timeout, syntax, blocked, or\\ninvalid. Finished means the code ran, not that it's correct. The message has the\\nprinted output, any error, what the LED did if the task uses the LED, and what\\ntext the screen showed if the code uses the screen. If the code was blocked or\\ninvalid, the message says why. The result also shows how many tool requests,\\nboard runs, and submissions are left.\", \"parameters\": {\"properties\": {\"code\": {\"type\": \"string\"}, \"seconds\": {\"type\": \"number\"}}, \"required\": [\"code\", \"seconds\"], \"type\": \"object\"}}\n{\"name\": \"submit\", \"description\": \"Submit your final MicroPython code. It runs on the ESP32 and is graded.\\n\\nInputs:\\ncode: the whole program to grade\\n\\nEach task has its own time limit. If the outcome is pass, the task is complete and\\nthe run is over. Any other outcome means the code didn't pass, and the message says\\nwhat happened. If the run isn't over, you can send another submission. The result\\nalso shows how many tool requests, board runs, and submissions are left.\", \"parameters\": {\"properties\": {\"code\": {\"type\": \"string\"}}, \"required\": [\"code\"], \"type\": \"object\"}}\n{\"name\": \"search_docs\", \"description\": \"Search the official MicroPython documents for the ESP32 and for drawing.\\n\\nInputs:\\nquery: a few words about what you need, such as a module or function name\\n\\nReturns up to 3 useful passages. Use this when you aren't sure how something works\\nin MicroPython or how to fix an error. It uses a tool request, but not a board run\\nor submission. Some features in the documents may be blocked.\", \"parameters\": {\"properties\": {\"query\": {\"type\": \"string\"}}, \"required\": [\"query\"], \"type\": \"object\"}}\n{\"name\": \"load_skill\", \"description\": \"Load a short guide for one type of work.\\n\\nInputs:\\nname: the guide to load, which must be one of these:\\n- gpio-timing: how to control a pin and time what it does\\n- memory-safe-loops: how to write loops that end and don't use too much memory\\n- oled-display: how to show text and shapes on the screen\\n\\nUse this before you write code for that type of work, or if your code keeps\\nfailing. It uses a tool request, but not a board run or submission.\", \"parameters\": {\"properties\": {\"name\": {\"type\": \"string\"}}, \"required\": [\"name\"], \"type\": \"object\"}}\n\nTo use a tool, reply with exactly one request in this JSON format and nothing else:\n{\"name\": \"tool_name\", \"arguments\": {\"input_name\": \"value\"}}"
+  },
+  {
+    "role": "user",
+    "content": "Count down from 5 to 0 on the screen. Show one number at a time, 1 second apart."
+  },
+  {
+    "role": "assistant",
+    "content": "{\"name\": \"load_skill\", \"arguments\": {\"name\": \"oled-display\"}}"
+  },
+  {
+    "role": "user",
+    "content": "Result from load_skill:\n{\n  \"outcome\": \"finished\",\n  \"message\": \"# Use the screen\\n\\n1. Import `I2C` and `Pin` from `machine`, and import `ssd1306`.\\n2. Set up I2C once. Give `sda=` and `scl=` the board's screen pins:\\n   `i2c = I2C(0, sda=Pin(SDA), scl=Pin(SCL))`. Use the pin numbers for `SDA` and `SCL`.\\n3. Set up the screen once: `screen = ssd1306.SSD1306_I2C(width, height, i2c)`.\\n4. Drawing only changes a picture in memory. Call `screen.show()` to send the picture\\n   to the screen. Call it again after each change.\\n5. New drawings go on top of old ones. Use `screen.fill(0)` to erase the old picture.\\n6. `screen.text(text, x, y)` needs text, so change numbers with `str(number)`.\\n7. `x` starts at the left, and `y` starts at the top. Each character is 8 pixels wide and\\n   8 pixels tall. Keep all the text inside the screen.\\n8. The screen keeps its picture until the next `show()`. If people need time to read it,\\n   wait after `show()`.\",\n  \"tool_requests_left\": 14,\n  \"board_runs_left\": 10,\n  \"submissions_left\": 5,\n  \"run_over\": false\n}"
+  },
+  {
+    "role": "assistant",
+    "content": "{\"name\": \"run_on_board\", \"arguments\": {\"code\": \"from machine import I2C, Pin\\nimport ssd1306\\ntime.sleep(1)\\n\\nSDA = 21\\nSCL = 22\\nwidth = 128\\nheight = 64\\n\\ni2c = I2C(0, sda=Pin(SDA), scl=Pin(SCL))\\nscreen = ssd1306.SSD1306_I2C(width, height, i2c)\\n\\nfor num in range(5, -1, -1):\\n    screen.fill(0)\\n    screen.text(str(num), 50, 24)\\n    screen.show()\\n    time.sleep(1)\", \"seconds\": 15}}"
+  },
+  {
+    "role": "user",
+    "content": "Result from run_on_board:\n{\n  \"outcome\": \"error\",\n  \"message\": \"Output:\\nTraceback (most recent call last):\\n  File \\\"<string>\\\", line 3, in <module>\\nNameError: name 'time' isn't defined\",\n  \"tool_requests_left\": 13,\n  \"board_runs_left\": 9,\n  \"submissions_left\": 5,\n  \"run_over\": false\n}"
+  },
+  {
+    "role": "assistant",
+    "content": "{\"name\": \"load_skill\", \"arguments\": {\"name\": \"memory-safe-loops\"}}"
+  },
+  {
+    "role": "user",
+    "content": "Result from load_skill:\n{\n  \"outcome\": \"finished\",\n  \"message\": \"# Write loops that end\\n\\n1. If you know how many times to repeat something, use `for` with `range(count)`.\\n2. `range(start, stop)` doesn't include `stop`.\\n3. Every `while` loop needs a condition that will become false, or a `break` it will\\n   reach. The program must end by itself.\\n4. Change the value in the condition inside the loop.\\n5. Add up all the waits in the loop. The total must fit within the time limit.\\n\\n# Use less memory\\n\\n1. Use or print each value as you get it. Don't save them all in a list unless you need\\n   them later.\\n2. Don't make text longer and longer inside a loop.\\n3. Create things such as pins once, before the loop.\",\n  \"tool_requests_left\": 12,\n  \"board_runs_left\": 9,\n  \"submissions_left\": 5,\n  \"run_over\": false\n}"
+  },
+  {
+    "role": "assistant",
+    "content": "{\"name\": \"run_on_board\", \"arguments\": {\"code\": \"from machine import I2C, Pin\\nimport ssd1306\\nimport time\\n\\nSDA = 21\\nSCL = 22\\nwidth = 128\\nheight = 64\\n\\ni2c = I2C(0, sda=Pin(SDA), scl=Pin(SCL))\\nscreen = ssd1306.SSD1306_I2C(width, height, i2c)\\n\\nfor num in range(5, -1, -1):\\n    screen.fill(0)\\n    screen.text(str(num), 50, 24)\\n    screen.show()\\n    time.sleep(1)\\n\", \"seconds\": 15}}"
+  },
+  {
+    "role": "user",
+    "content": "Result from run_on_board:\n{\n  \"outcome\": \"finished\",\n  \"message\": \"Output:\\n(none)\\n\\nScreen: \\\"5\\\", then \\\"4\\\", then \\\"3\\\", then \\\"2\\\", then \\\"1\\\", then \\\"0\\\".\",\n  \"tool_requests_left\": 10,\n  \"board_runs_left\": 8,\n  \"submissions_left\": 5,\n  \"run_over\": false\n}"
+  }
+]

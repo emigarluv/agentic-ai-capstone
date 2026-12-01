@@ -1,0 +1,33 @@
+The issue with the original program is that the `blink` function is designed to turn the LED on for a specified duration and then turn it off for 200 ms, but it does not account for the time the LED is on in the total cycle. This results in the LED being on for too long in some parts of the Morse code sequence.
+
+Here is the corrected program:
+
+```python
+import machine
+import time
+
+led = machine.Pin(2, machine.Pin.OUT)
+
+def blink(duration):
+    led.on()
+    time.sleep_ms(duration)
+    led.off()
+
+# Blink SOS in Morse code
+blink(600)
+time.sleep_ms(200)
+blink(200)
+time.sleep_ms(200)
+blink(200)
+time.sleep_ms(600)
+blink(200)
+time.sleep_ms(200)
+blink(200)
+time.sleep_ms(600)
+blink(200)
+time.sleep_ms(200)
+
+led.off()
+```
+
+This program correctly alternates between the specified durations for the LED to be on and off, ensuring that the total cycle time for each part of the Morse code is correct.

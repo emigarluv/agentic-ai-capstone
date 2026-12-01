@@ -1,0 +1,12 @@
+{
+  "outcome": "finished",
+  "message": "Delay and timing\nUse the :mod:`time <time>` module::\n\n    import time\n\n    time.sleep(1)           # sleep for 1 second\n    time.sleep_ms(500)      # sleep for 500 milliseconds\n    time.sleep_us(10)       # sleep for 10 microseconds\n    start = time.ticks_ms() # get millisecond counter\n    delta = time.ticks_diff(time.ticks_ms(), start) # compute time difference\n\n---\n\nReal time clock (RTC)\nSee :ref:`machine.RTC <machine.RTC>` ::\n\n    from machine import RTC\n\n    rtc = RTC()\n    rtc.datetime((2017, 8, 23, 0, 1, 12, 48, 0)) # set a specific date and\n                                                 # time, eg. 2017/8/23 1:12:48\n                                                 # the day-of-week value is ignored\n    rtc.datetime() # get date and time\n\n---\n\nOneWire driver\ntime.sleep_ms(750)\n    for rom in roms:\n        print(ds.read_temp(rom))\n\nBe sure to put a 4.7k pull-up resistor on the data line.  Note that\nthe ``convert_temp()`` method must be called each time you want to\nsample the temperature.",
+  "tool_requests_left": 13,
+  "board_runs_left": 9,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 0.004,
+  "run": null,
+  "rule": null,
+  "repeat_of": null
+}

@@ -1,0 +1,12 @@
+{
+  "outcome": "timeout",
+  "message": "This is a repeat of request 3, which failed. It didn't run again.\nTIMEOUT: the program was still running after 15 s.\nOutput:\n(none)\n\nLED before the timeout: 20 blinks, on for about 200, 200, 200, 200, 200, 200, 600, 200, 200, 200, 600, 200, ... ms.",
+  "tool_requests_left": 3,
+  "board_runs_left": 9,
+  "submissions_left": 5,
+  "run_over": false,
+  "seconds": 0.001,
+  "run": null,
+  "rule": 1,
+  "repeat_of": 3
+}

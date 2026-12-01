@@ -1,0 +1,44 @@
+[
+  {
+    "system": "V1",
+    "task": 2,
+    "seed": 42,
+    "result": "passed",
+    "outcomes": [
+      "pass"
+    ],
+    "first_submission_pass": true,
+    "repaired": false,
+    "fixed": false,
+    "submissions": 1,
+    "folder": "2026-12-01_050033_task02_seed42",
+    "total_seconds": 8.4,
+    "code": "849bf92bbcaa"
+  },
+  {
+    "system": "A-off",
+    "task": 2,
+    "setup": "A",
+    "seed": 42,
+    "recovery": false,
+    "result": "failed",
+    "ended_by": "board_runs",
+    "first_submission_pass": false,
+    "repaired": false,
+    "tool_requests": 10,
+    "board_runs": 10,
+    "submissions": 0,
+    "invalid_replies": 0,
+    "tools_used": {
+      "run_on_board": 10
+    },
+    "repair_prompts": 0,
+    "fixed": false,
+    "rules_used": {},
+    "model_seconds": 34.8,
+    "tool_seconds": 8.1,
+    "folder": "2026-12-01_050041_agent_task02_seed42",
+    "total_seconds": 48.9,
+    "code": "849bf92bbcaa"
+  }
+]
